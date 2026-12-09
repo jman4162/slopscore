@@ -75,13 +75,14 @@ Key invariants when extending:
   performative_candor (weak), superficial_analysis, weasel_attribution, parallelism,
   copula_avoidance, genericity, redundancy, cadence_sameness, formatting_tells (weak),
   structure_tells (weak, v0.13: Markdown block shape from `Document.blocks`),
-  prompt_residue, metadiscourse, human_writing_signals (negative). `genericity`, `cadence_sameness`, `redundancy`,
+  prompt_residue, metadiscourse, exposition_tropes (v0.17), object_negation (v0.17),
+  human_writing_signals (negative). `genericity`, `cadence_sameness`, `redundancy`,
   and `human_writing_signals` are STATISTICAL (no spans, low weight, never corroborate).
   `formatting_tells` counts ASCII dashes with the Unicode ones: two or three hyphens spaced
   between words, or unspaced only between two lowercase letters. The lowercase guard keeps
   names and titles ("Wenner--Gren") out; do not widen it without corpus numbers.
   `insight_signaling` (v0.7) and `performative_candor` (v0.9) are rules-only — deliberately
-  excluded from the ML `FEATURE_ORDER`, so they need no model retrain.
+  excluded from the ML `FEATURE_ORDER`, so the model does not need retraining.
 - **Personal baseline:** `scoring/calibrate.py` builds robust per-dimension stats from a corpus;
   `scan --baseline <name>` attaches z-score deviations. Profiles (`scoring/profiles.py`) are hand-set
   (see `PROFILE_NOTES.md`); citations + fairness caveats live in `MODEL_CARD.md`.
@@ -134,7 +135,7 @@ rationalist/essayist jargon (steelman, epistemic humility, first principles) tha
 philosophy/tech writing and so carries higher FPR. `--broad` re-scores the dimension over core+broad
 in `scorer.py` (mirrors the `settings.suggest` special-case), so it affects the score, evidence, and
 `--fail-on`. The dimension is **rules-only**: it is excluded from the ML `FEATURE_ORDER`, so the
-committed model needs no retrain (`--scorer ml` computes but ignores it). Antithesis coverage in
+committed model does not need retraining (`--scorer ml` computes but ignores it). Antithesis coverage in
 `parallelism` gained "not merely X but Y", "less about X, more about Y", the non-'it' em-dash
 variant, and the "both/and" reframe. Genre profiles boost insight_signaling in essay/blog/social and
 soften it in academic/technical.
@@ -224,6 +225,33 @@ No rules were migrated out of `formulaic.yaml`, which would break rule-id suppre
 baseline fingerprints; the run detector reads `data/lexicons/metadiscourse_markers.yaml`, a
 non-scoring superset compiled with the same `regex` flags as the YAML rule files, so it sees the
 whole surface without them moving.
+
+Exposition tropes and LaTeX (v0.17): `ingest/latex.py` extracts the prose of `.tex` files with a
+hand-written pass (no TeX engine, no macro expansion, `\input` not followed). Math becomes one
+backticked token so `specificity.py`'s backtick identifier pattern counts it as concrete; `\cite`
+becomes `[1]` and `\ref` `(1)` for the same reason. Section titles become `heading` blocks and
+**never** set `title_case` (IEEE/ACM house style). `% slopscore-...` comments are rewritten to the
+HTML-comment suppression grammar and glued above the next block, as Markdown does. Offsets index
+the extracted prose. `exposition_tropes` (`data/patterns/exposition/`, broad tier in
+`exposition_broad/`) is a plain `PhrasePack` for the habits of AI-revised technical prose. It is
+its own dimension because `academic`/`technical` must boost it (1.1) where they soften
+`metadiscourse` (0.5) and `insight_signaling` (0.6), and it sits in `NON_CORROBORATING_DIMENSIONS`
+with metadiscourse. Every core rule is counted against `fetch.py arxiv_body_pre2018` (1,000 human
+arXiv papers, eval-only); recall is unmeasured until the technical slice of
+`scripts/eval/prompts.py` comes back. "honest confidence intervals" and "honest forest" are
+statistics terms: never widen `EXPO_MORALIZED_PRECISION` to bare "honest X".
+
+Object negation (v0.17): `object_negation` (`data/patterns/object_negation/`, broad tier in
+`object_negation_broad/`) flags an action verb negated through its object ("adds no latency",
+"changes nothing", "needs no downtime"). It is a plain `PhrasePack` in
+`NON_CORROBORATING_DIMENSIONS`, weight 1.6, `marketing`/`social` 0.8. The core verb list is
+closed and was chosen by count: action verbs whose no-negation form is near zero in human text
+(0.14 per 100,000 words over 8.6M words) and 15 to 27 per 100,000 in Claude output. Never add
+*have*, *be*, *contain*, or existential *there*, and keep reporting and stative verbs ("found
+no", "shows no", "says nothing", "requires no", "does nothing") in the broad tier: arXiv alone has
+29 "shows no" and 24 "found no". Base forms count only after a modal or "we"/"you"/"they", so
+imperatives ("add no salt") stay quiet. GPT-era corpora contain none of these forms, so the
+benchmark cannot measure recall; re-count against human corpora before widening the verb list.
 
 ## Project state
 

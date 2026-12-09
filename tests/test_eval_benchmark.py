@@ -42,5 +42,5 @@ def _load_fetch():
 def test_eval_only_sources_are_not_train_eligible() -> None:
     sources = _load_fetch().SOURCES
     # Subjective or non-commercial sources must never be marked train-eligible.
-    for name in ("wiki_aicleanup", "hc3"):
+    for name in ("wiki_aicleanup", "hc3", "arxiv_body_pre2018"):
         assert sources[name].train_eligible is False

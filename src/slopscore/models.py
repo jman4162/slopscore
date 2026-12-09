@@ -10,7 +10,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-SCHEMA_VERSION = "0.14.0"
+SCHEMA_VERSION = "0.17.0"
 
 # Disclaimers every report carries. The middle line encodes the core conservatism principle
 # (corroborated by research: single tells are weak; ESL writers are over-flagged).
@@ -41,6 +41,7 @@ class SourceType(StrEnum):
     json = "json"
     website = "website"
     code = "code"
+    latex = "latex"
 
 
 class Dimension(StrEnum):
@@ -68,6 +69,16 @@ class Dimension(StrEnum):
     # metadiscourse; his interactional categories are covered by weasel_attribution,
     # significance_inflation, and performative_candor. Also rules-only (out of FEATURE_ORDER).
     metadiscourse = "metadiscourse"
+    # v0.17: tropes of AI-revised technical exposition ("what the penalty buys", "four facts
+    # stand out", "is often introduced as... That description is incomplete"). Its own dimension
+    # because the academic and technical profiles must boost it where they soften
+    # insight_signaling and metadiscourse. Rules-only (out of FEATURE_ORDER).
+    exposition_tropes = "exposition_tropes"
+    # v0.17: an action verb negated through its object ("adds no latency", "changes nothing")
+    # where plain English negates the verb. Its own dimension because the technical and academic
+    # profiles soften copula_avoidance, while this construction is densest in Claude's technical
+    # prose. Rules-only (out of FEATURE_ORDER).
+    object_negation = "object_negation"
     superficial_analysis = "superficial_analysis"
     weasel_attribution = "weasel_attribution"
     parallelism = "parallelism"
@@ -142,6 +153,8 @@ class Dimensions(BaseModel):
     insight_signaling: float = Field(default=0.0, ge=0.0, le=1.0)
     performative_candor: float = Field(default=0.0, ge=0.0, le=1.0)
     metadiscourse: float = Field(default=0.0, ge=0.0, le=1.0)
+    exposition_tropes: float = Field(default=0.0, ge=0.0, le=1.0)
+    object_negation: float = Field(default=0.0, ge=0.0, le=1.0)
     superficial_analysis: float = Field(default=0.0, ge=0.0, le=1.0)
     weasel_attribution: float = Field(default=0.0, ge=0.0, le=1.0)
     parallelism: float = Field(default=0.0, ge=0.0, le=1.0)

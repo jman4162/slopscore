@@ -64,6 +64,8 @@ every profile.
 | unsupported_claims | 1.1 | | | | | |
 | cadence_sameness | 0.8 | | | | 0.7 | |
 | metadiscourse | 1.15 | 1.1 | 0.5 | 0.8 | 0.5 | 0.9 |
+| exposition_tropes | | | 1.1 | 0.8 | 1.1 | 0.8 |
+| object_negation | | | | 0.8 | | 0.8 |
 | redundancy | | 1.2 | | | | |
 | parallelism | | 1.1 | | | 0.8 | |
 | structure_tells | | | 0.8 | 1.1 | 0.7 | 0.8 |
@@ -77,6 +79,8 @@ The table is checked against `scoring/profiles.py` by `tests/test_profile_docs.p
 `--broad` enables an opt-in tier of higher-false-positive rules (rationalist/essayist jargon in
 `insight_signaling`; bare quantifiers, hedges, and intensifiers in `weasel_attribution`; bare
 sincerity adverbs such as "genuinely" and "honestly" in `performative_candor`; bare code glosses
-such as "that is to say" and clause-initial "Overall," in `metadiscourse`). It is off
+such as "that is to say" and clause-initial "Overall," in `metadiscourse`; "Back to X." transitions
+and "every conceivable" in `exposition_tropes`; reporting and stative verbs such as "found no
+matches", "says nothing", and "requires no setup" in `object_negation`). It is off
 by default because those bare words also appear in ordinary and non-native English; treat it as a
 self-editing highlighter, not an accusation.

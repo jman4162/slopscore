@@ -37,6 +37,8 @@ PROFILES: dict[str, dict[Dimension, float]] = {
         Dimension.insight_signaling: 0.6,  # "first principles / the crux" are legitimate here
         # IMRaD signposts by design: "In this section we describe...", "In summary,".
         Dimension.metadiscourse: 0.5,
+        # Inverted against the two above: papers and textbooks are where these tropes live.
+        Dimension.exposition_tropes: 1.1,
     },
     "marketing": {
         Dimension.structure_tells: 1.1,  # the emoji-bullet listicle is marketing's slop shape
@@ -54,6 +56,8 @@ PROFILES: dict[str, dict[Dimension, float]] = {
         # significance_inflation above. It was the one profile with no entry for the dimension,
         # so it defaulted to 1.0 while every other profile had taken a position.
         Dimension.metadiscourse: 0.8,
+        Dimension.exposition_tropes: 0.8,  # "what X buys" is ad-copy idiom
+        Dimension.object_negation: 0.8,  # "charges no annual fee" is product copy
     },
     "technical": {
         Dimension.structure_tells: 0.7,  # headings, bullets, and bold labels are documentation
@@ -64,6 +68,7 @@ PROFILES: dict[str, dict[Dimension, float]] = {
         Dimension.insight_signaling: 0.6,  # "load-bearing / pressure-test" are apt in eng writing
         Dimension.performative_candor: 0.8,  # RFCs and code comments hedge colloquially
         Dimension.metadiscourse: 0.5,  # reference docs signpost and cross-reference by design
+        Dimension.exposition_tropes: 1.1,
     },
     "social": {
         Dimension.formatting_tells: 0.6,
@@ -76,6 +81,8 @@ PROFILES: dict[str, dict[Dimension, float]] = {
         # are native human speech here, not slop. This split is the reason performative_candor is
         # its own dimension rather than extra rules in the insight_signaling pack.
         Dimension.performative_candor: 0.6,
+        Dimension.exposition_tropes: 0.8,
+        Dimension.object_negation: 0.8,  # "that changes nothing" is ordinary speech
     },
 }
 

@@ -42,6 +42,10 @@ def from_path(path: str | Path, *, json_path: str | None = None) -> RawSource:
         from slopscore.ingest.json_source import ingest_json
 
         return ingest_json(p.read_text(encoding="utf-8"), json_path=json_path, source=str(p))
+    if suffix == ".tex":
+        from slopscore.ingest.latex import ingest_latex
+
+        return ingest_latex(p.read_text(encoding="utf-8"), source=str(p))
     from slopscore.ingest.code import is_code_suffix
 
     if is_code_suffix(suffix):

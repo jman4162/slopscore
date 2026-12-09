@@ -238,5 +238,169 @@
         "a 1968 stroke left him partly paralyzed; friend of fellow ace Talgat Bigeldinov"
       ]
     }
-  ]
+  ],
+  "technical": {
+    "method": "Technical exposition, two prompt kinds per article. 'write': fact notes written from the article, as in the main pack. 'revise': the article's own lead section as of its last revision before 2022, which a model is asked to improve. AI revision of technical prose is where exposition tropes appear, so revise pairs (human original against model revision) test the exposition_tropes rules directly. Source text is fetched by `prompts.py fetch-technical`, never stored in the repo (CC-BY-SA).",
+    "before": "2021-12-31T23:59:59Z",
+    "min_source_words": 250,
+    "templates": {
+      "write": "Write a textbook section of about {words} words about {topic}, using the notes below. Reply with the section only.\n\nNotes:\n{notes}",
+      "revise": "Improve the exposition of the following section. Reply with the revised section only.\n\n{text}"
+    },
+    "items": [
+      {
+        "id": "tk01",
+        "title": "Ridge regression",
+        "topic": "ridge regression",
+        "words": 400,
+        "notes": [
+          "estimates the coefficients of multiple-regression models when the independent variables are highly correlated",
+          "introduced by Hoerl and Kennard in 1970, in two Technometrics papers",
+          "followed about ten years of work on ridge analysis",
+          "addresses the imprecision of least-squares estimates under multicollinearity",
+          "adds a penalty lambda times the squared L2 norm of the coefficients to the residual sum of squares; lambda >= 0 sets the shrinkage",
+          "the ridge estimator is biased; its variance and mean squared error are often smaller than those of least squares",
+          "used in econometrics, chemistry, and engineering"
+        ]
+      },
+      {
+        "id": "tk02",
+        "title": "Bias–variance tradeoff",
+        "topic": "the bias-variance tradeoff",
+        "words": 400,
+        "notes": [
+          "the variance of parameter estimates across samples can be reduced by increasing their bias",
+          "the dilemma: both error sources limit generalization beyond the training set, and they cannot be minimized at once",
+          "bias: error from wrong assumptions in the learning algorithm; high bias leads to underfitting",
+          "variance: error from sensitivity to small fluctuations in the training set; high variance leads to overfitting",
+          "decomposition: expected squared error = bias squared + variance + irreducible error from noise",
+          "applies to regression with squared loss; analogues exist for classification"
+        ]
+      },
+      {
+        "id": "tk03",
+        "title": "Kalman filter",
+        "topic": "the Kalman filter",
+        "words": 450,
+        "notes": [
+          "also called linear quadratic estimation (LQE)",
+          "takes a series of noisy measurements over time and estimates unknown variables, more accurately than any single measurement",
+          "estimates a joint probability distribution over the variables at each time step",
+          "named after Rudolf E. Kalman; Ruslan Stratonovich had developed a more general nonlinear filter earlier; the two met in Moscow in 1960",
+          "two phases: predict the state and its uncertainty, then update with a weighted average that favours the more certain estimate",
+          "recursive: runs in real time from the current measurement, the previous state, and its covariance matrix",
+          "optimal when errors are Gaussian",
+          "applications: guidance, navigation and control of aircraft, spacecraft and ships; time-series analysis; robot motion planning; models of motor control"
+        ]
+      },
+      {
+        "id": "tk04",
+        "title": "Nyquist–Shannon sampling theorem",
+        "topic": "the Nyquist-Shannon sampling theorem",
+        "words": 400,
+        "notes": [
+          "connects continuous-time and discrete-time signals",
+          "sufficient condition: a band-limited signal with bandwidth B is fully determined by samples taken at a rate above 2B",
+          "applies to functions whose Fourier transform is zero outside a finite band",
+          "gives a formula for exact reconstruction from the samples (sinc interpolation)",
+          "below that rate, reconstruction can still be possible if other constraints on the signal are known (compressed sensing)",
+          "named for Harry Nyquist and Claude Shannon; E. T. Whittaker published the result in 1915 and Shannon cited him",
+          "other names: Whittaker-Shannon theorem, cardinal theorem of interpolation"
+        ]
+      },
+      {
+        "id": "tk05",
+        "title": "Phased array",
+        "topic": "phased-array antennas",
+        "words": 450,
+        "notes": [
+          "an electronically scanned array: computer-controlled antennas whose beam is steered without moving the antennas",
+          "each element is fed with a set phase offset, so fields add in the chosen direction and cancel in others",
+          "sidelobe level depends on phase accuracy and the amplitude taper; a uniform taper gives sidelobes 13 dB below the main beam",
+          "computer-controlled phase shifters steer the beam",
+          "the aperture must span many wavelengths for high gain, so phased arrays are mainly used at UHF and microwave frequencies",
+          "first used in military radar to track aircraft and missiles; now used in 5G MIMO base stations",
+          "acoustic versions: medical ultrasound, reflection seismology, sonar",
+          "the term also covers fixed arrays such as AM broadcast mast arrays"
+        ]
+      },
+      {
+        "id": "tk06",
+        "title": "Cross-validation (statistics)",
+        "topic": "cross-validation",
+        "words": 400,
+        "notes": [
+          "also called rotation estimation or out-of-sample testing",
+          "estimates how a statistical analysis will generalize to an independent data set",
+          "a resampling method: different portions of the data train and test the model on different iterations",
+          "one round: split the data into complementary subsets, fit on one (training set), evaluate on the other (validation set)",
+          "several rounds with different splits; the validation results are averaged",
+          "k-fold cross-validation uses k equal folds, with k often 5 or 10",
+          "used to detect overfitting and selection bias"
+        ]
+      },
+      {
+        "id": "tk07",
+        "title": "Principal component analysis",
+        "topic": "principal component analysis",
+        "words": 450,
+        "notes": [
+          "the principal components are p unit vectors; the i-th is the direction of the best-fitting line orthogonal to the first i-1",
+          "best fitting means the smallest average squared distance from the points to the line",
+          "the components form an orthonormal basis in which the coordinates are uncorrelated",
+          "equivalently, each component maximizes the variance of the projected data subject to orthogonality",
+          "the components are eigenvectors of the covariance matrix, computed by eigendecomposition or by the SVD of the data matrix",
+          "used for exploratory analysis and dimensionality reduction (keep the first few components)",
+          "related to factor analysis and canonical correlation analysis; robust and L1-norm variants exist"
+        ]
+      },
+      {
+        "id": "tk08",
+        "title": "Finite-difference time-domain method",
+        "topic": "the finite-difference time-domain (FDTD) method",
+        "words": 400,
+        "notes": [
+          "also called Yee's method, after Kane S. Yee, who published the staggered grid in 1966",
+          "a numerical method for computational electrodynamics",
+          "time domain: one run covers a wide frequency band and handles nonlinear materials",
+          "Maxwell's curl equations are discretized with central differences in space and time",
+          "leapfrog update: electric field components at one time step, magnetic field components half a step later, repeated",
+          "the time step is bounded by the Courant stability condition",
+          "absorbing boundary conditions, such as the perfectly matched layer, truncate the grid"
+        ]
+      },
+      {
+        "id": "tk09",
+        "title": "Lasso (statistics)",
+        "topic": "the lasso",
+        "words": 400,
+        "notes": [
+          "least absolute shrinkage and selection operator",
+          "performs variable selection and regularization together",
+          "first used in geophysics; named and popularized by Robert Tibshirani in 1996",
+          "penalty: lambda times the sum of absolute coefficient values; the L1 constraint sets some coefficients exactly to zero",
+          "related to ridge regression and best subset selection; the solution in the orthonormal case is soft thresholding",
+          "estimates need not be unique when covariates are collinear",
+          "extended to generalized linear models, proportional hazards models, and M-estimators",
+          "closely related to basis pursuit denoising"
+        ]
+      },
+      {
+        "id": "tk10",
+        "title": "Metamaterial",
+        "topic": "electromagnetic metamaterials",
+        "words": 450,
+        "notes": [
+          "from the Greek meta, beyond, and the Latin materia",
+          "engineered to have properties not found in natural materials",
+          "built from repeating unit cells of metals or dielectrics, smaller than the wavelength",
+          "the properties come from the structure (shape, size, orientation, arrangement), not from the base material",
+          "can block, absorb, enhance, or bend electromagnetic waves",
+          "negative-index metamaterials refract with a negative index at some wavelengths",
+          "applications: filters, radomes, sensors, lenses for high-gain antennas, superlenses below the diffraction limit",
+          "research spans electromagnetics, optics, solid-state physics, antenna engineering, and nanoscience"
+        ]
+      }
+    ]
+  }
 }

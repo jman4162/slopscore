@@ -1,5 +1,5 @@
 """Phrase-pack dimensions: significance inflation, weasel/over-attribution, unsupported claims,
-insight signaling, and performative candor.
+insight signaling, performative candor, exposition tropes, and object negation.
 
 Both are pure regex phrase packs loaded from ``data/patterns/<category>/``, scored by
 severity-weighted density per 100 words (same shape as formulaic_patterns). New patterns are
@@ -117,8 +117,30 @@ PerformativeCandor = PhrasePack(
     skip_quoted=True,
 )
 
+# Exposition tropes (v0.17): AI-revised technical prose. A quoted phrase is an example under
+# discussion, so quoted spans are skipped as in insight_signaling.
+ExpositionTropes = PhrasePack(
+    Dimension.exposition_tropes,
+    "exposition",
+    full_scale=3.0,
+    broad_category="exposition_broad",
+    skip_quoted=True,
+)
+
+# Object negation (v0.17): "adds no latency", "changes nothing". Quoted spans are examples under
+# discussion (style guides, this repo's own docs), so they are skipped.
+ObjectNegation = PhrasePack(
+    Dimension.object_negation,
+    "object_negation",
+    full_scale=3.0,
+    broad_category="object_negation_broad",
+    skip_quoted=True,
+)
+
 register(SignificanceInflation)
 register(WeaselAttribution)
 register(UnsupportedClaims)
 register(InsightSignaling)
 register(PerformativeCandor)
+register(ExpositionTropes)
+register(ObjectNegation)

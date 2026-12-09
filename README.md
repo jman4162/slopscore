@@ -7,8 +7,8 @@
 [![Docs](https://img.shields.io/badge/docs-mkdocs-blue.svg)](https://jman4162.github.io/slopscore/)
 [![Marketplace](https://img.shields.io/badge/GitHub_Marketplace-slopscore--lint-2ea44f.svg?logo=github&logoColor=white)](https://github.com/marketplace/actions/slopscore-lint)
 
-A transparent **linter for AI-slop writing patterns** in essays, blog posts, Markdown, JSON, and
-websites.
+A transparent **linter for AI-slop writing patterns** in essays, blog posts, papers (Markdown,
+LaTeX), JSON, and websites.
 
 `slopscore` reads text and returns a 0 to 100 **SlopScore** measuring the density of formulaic,
 generic, low-specificity, over-polished writing patterns associated with low-effort LLM output.
@@ -98,7 +98,7 @@ slopscore-lint scan src/app.py                       # lints docstring/comment p
 slopscore-lint scan post.md --by-paragraph           # surfaces a sloppy section in a clean doc
 slopscore-lint scan draft.md --suggest               # adds advisory rewrite suggestions
 slopscore-lint scan essay.md --broad                 # opt-in tier: rationalist jargon + bare weasel words
-slopscore-lint explain                               # what each of the 18 dimensions detects
+slopscore-lint explain                               # what each of the 20 dimensions detects
 ```
 
 ### Lint the prose inside code
@@ -109,6 +109,35 @@ JSDoc) and ignores the code itself, so it catches slop in documentation that cod
 ```bash
 slopscore-lint scan src/                  --recursive   # docstrings + comments across a package
 slopscore-lint scan README.md CHANGELOG.md --fail-on high
+```
+
+### Lint a LaTeX paper
+
+`scan` reads `.tex` files: paragraphs, section titles, list items, captions, and footnotes, with
+math kept as one token per formula and `\cite`/`\ref` replaced by placeholders. The
+`exposition_tropes` dimension flags the habits of AI-revised technical prose ("what the penalty
+buys", "Three patterns emerge.", "What the theorem says" as a heading). See
+[Technical writing](docs/technical-writing.md).
+
+```bash
+slopscore-lint scan paper/ --recursive --profile academic --by-paragraph
+```
+
+### Find "adds no X" and "changes nothing"
+
+The `object_negation` dimension flags an action verb negated through its object: "the plugin adds
+no latency", "the flag changes nothing", "the migration needs no downtime". Plain English negates
+the verb ("does not add any latency", "did not change anything"), and each finding's explanation
+gives that rewrite. Per word, Claude output uses the first form about 100 times as often as the
+human corpora slopscore measures against (CHANGELOG 0.17.0 has the counts). `--broad` adds
+reporting and stative verbs ("found no matches", "says nothing about", "requires no setup"), which
+human writers also use. To list these findings, or to fail when any remain:
+
+```bash
+slopscore-lint scan draft.md --broad --format json \
+  | jq -r '.evidence[] | select(.rule_id | startswith("NEG_")) | .span'
+slopscore-lint scan draft.md --broad --format json \
+  | jq -e '[.evidence[] | select(.rule_id | startswith("NEG_"))] | length == 0'
 ```
 
 ### Audit fairness
@@ -160,7 +189,7 @@ slopscore-lint scan post.md --format html -o report.html          # highlighted-
 ```yaml
 repos:
   - repo: https://github.com/jman4162/slopscore
-    rev: v0.16.0
+    rev: v0.17.0
     hooks:
       - id: slopscore-lint
         args: ["--fail-on", "high"]
@@ -250,10 +279,17 @@ for f in Path("posts").glob("*.md"):
 
 ## Status
 
+v0.17: LaTeX input and `exposition_tropes`, a dimension for AI-revised technical prose: economic
+metaphors for results, findings in counted packages, a misconception set up to be corrected,
+answers to objections nobody raised, and formula headings. Boosted by the `academic` and
+`technical` profiles, which soften `metadiscourse` and `insight_signaling`. Each core rule matched
+at most 1 of 1,000 human arXiv papers. Also `object_negation` ("adds no latency", "changes
+nothing"): 0.14 hits per 100,000 words of human text against 15 to 27 in Claude output.
+
 v0.14: `metadiscourse` for writing that refers to the text rather than to its subject: frame
 markers ("in this section we will discuss"), endophoric markers ("as noted above"), code glosses
 ("put simply:"), and prose-grading ("the defensible version is"). It scores the longest run of
-consecutive metadiscourse sentences that carry no name, number, date, or identifier, so a run of
+consecutive metadiscourse sentences that contain no name, number, date, or identifier, so a run of
 three reads the same in a 120-word passage and a 3,000-word essay, where a per-100-word rate
 would have divided it away. A marker over a concrete fact is exempt, which is both the precision
 gate and the fairness gate. Also fixes `load-bearing` in predicative position ("this distinction

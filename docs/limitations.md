@@ -30,7 +30,7 @@ See the project `MODEL_CARD.md` for measured numbers and the real-corpus (MAGE) 
 
 ## Authorship signal (optional, separate, caveated)
 
-slopscore ships **no** authorship detector. Every candidate (Binoculars, Fast-DetectGPT, GLTR)
+slopscore does **not** ship an authorship detector. Every candidate (Binoculars, Fast-DetectGPT, GLTR)
 collapses on paraphrase, is biased against non-native English, or is academic-only; watermark
 detection covers almost no models. What it offers instead is a pluggable adapter
 (`slopscore.detectors.AuthorshipDetector`) behind the `[detectors]` extra: if you bring your own

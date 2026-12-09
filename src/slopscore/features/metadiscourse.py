@@ -67,7 +67,7 @@ _NOT_PROSE = frozenset({"heading", "list_item"})
 _MIN_RUN = 2
 
 # Below this length a "sentence" is a fragment ("In summary." / "To be clear.") and saying it
-# carries no evidence is not informative.
+# contains no evidence is not informative.
 _MIN_SENTENCE_WORDS = 6
 
 # How many un-judgeable sentences may sit inside a run before it stops being "consecutive".
@@ -221,7 +221,7 @@ def _strip_markers(text: str) -> tuple[str, list[tuple[int, int]]]:
 def _classify(doc: Document, sentence: TextSpan) -> Kind:
     """``"meta"``, ``"skip"``, or ``"break"`` for one sentence of a paragraph with no line break.
 
-    ``"skip"`` neither extends nor breaks a run. A short factless sentence says nothing about
+    ``"skip"`` neither extends nor breaks a run. A short factless sentence does not show
     whether the passage around it is about the writing, and treating it as concrete used to sever
     a run, so a denser passage of prose-about-the-prose could score lower than a sparser one. It
     is the only neutral class. Everything else is a ``"break"``: a non-prose block, or a sentence
@@ -250,7 +250,7 @@ def _classify(doc: Document, sentence: TextSpan) -> Kind:
 
 
 def _no_marker(text: str) -> Kind:
-    """A sentence with no marker: short and factless says nothing, anything else interrupts."""
+    """A sentence with no marker: short and factless is neutral, anything else interrupts."""
     if len(text.split()) < _MIN_SENTENCE_WORDS:
         return "skip" if concrete_evidence_count(text, spelled_numbers=True) == 0 else "break"
     return "break"

@@ -1,0 +1,46 @@
+# Object negation (v0.17): an action verb negated through its object ("the plugin adds no
+# latency", "the flag changes nothing") where plain English negates the verb ("does not add any
+# latency", "did not change anything"). Linguists call the first form no-negation and the second
+# not-negation (Tottie 1991). No-negation is ordinary with be, have, and existential there ("has
+# no effect", "there is no evidence"), so those verbs are not matched. With lexical action verbs,
+# not-negation is the norm in human prose, and current Claude models reach for the no-negation
+# form as a compact, assertive verdict.
+#
+# Human base rates (December 2026). Over 8.6M words of human text (1,000 pre-2018 arXiv papers,
+# Wikipedia 2023, FineWeb-edu pre-2022, Gutenberg essays, MAGE Reddit human, long-form human, and
+# 4,600 Common Crawl pages from 2017-2021 dumps sampled for the count) the three rules matched 12
+# times, 0.14 per 100,000 words, in 12 of about 7,100 documents. The arXiv papers matched none
+# after the idioms below were excluded. About 700,000 words of Claude output from the
+# maintainer's own sessions carry 15 (plans) to 27 (chat replies) per 100,000 words. GPT-era AI
+# corpora (MAGE machine rows, Wikipedia AI-cleanup articles) carry none, so recall is claimed for
+# Claude prose only. Every rule is low severity: one hit is a style note, not evidence of slop.
+#
+# Base forms ("add", "change") count only after a modal or "we", "you", or "they", so recipe
+# imperatives ("add no salt") stay quiet; bare past "cost" counts only after "it", "this",
+# "that", or "which", so the noun ("low cost no frills airlines") stays quiet. Finance and time
+# collocations ("earns no interest", "pays no dividend", "spent no time") are excluded. Comparatives ("costs no more than $5", "no later
+# than") and the exclusive "nothing but" / "nothing more than" are different constructions and
+# are excluded. Stative and reporting verbs ("shows no", "found no", "says nothing", "requires
+# no", "does nothing") are ordinary in human writing; they live in ../object_negation_broad/.
+
+rules:
+  - rule_id: NEG_ACTION_NO
+    severity: low
+    pattern: "\\b(?:(?:add(?:s|ed|ing)|chang(?:es|ed|ing)|cost(?:s|ing)|(?<=\\b(?:it|this|that|which)\\s+)cost|touch(?:es|ed|ing)|stor(?:es|ed|ing)|send(?:s|ing)|sent|sav(?:es|ed|ing)|settl(?:es|ed|ing)|earn(?:s|ed|ing)|gain(?:s|ed|ing)|charg(?:es|ed|ing)|collect(?:s|ed|ing)|load(?:s|ed|ing)|publish(?:es|ed|ing)|leak(?:s|ed|ing)|hid(?:es|ing)?|protect(?:s|ed|ing)|prov(?:es|ed|ing)|buy(?:s|ing)|bought|pa(?:ys|id|ying)|break(?:s|ing)|broke|remov(?:es|ed|ing)|introduc(?:es|ed|ing)|alter(?:s|ed|ing)|affect(?:s|ed|ing)|ship(?:s|ped)|fix(?:es|ed|ing)|solv(?:es|ed|ing)|delet(?:es|ed|ing)|drop(?:s|ped|ping)|block(?:s|ed|ing)|catch(?:es|ing)|caught|writ(?:es|ing)|wrote|spend(?:s|ing)|spent)|(?<=\\b(?:will|would|should|could|can|may|might|must|shall|they|we|you)\\s+(?:also\\s+|still\\s+|then\\s+|now\\s+)?)(?:add|change|cost|touch|store|send|save|settle|earn|gain|charge|collect|load|publish|leak|hide|protect|prove|buy|pay|break|remove|introduce|alter|affect|ship|fix|solve|delete|drop|block|catch|write|spend))\\s+no\\s+(?!(?:more|less|fewer|longer|later|sooner|earlier|matter|one|small|end|little|doubt|attention|heed|mind|generality|interest|dividends?|time|new\\s+ground|other\\s+than)\\b)[a-z][\\w-]*"
+    explanation: "'adds no X' negates the verb through its object; write 'does not add any X' (or 'did not', for the past)."
+    source: "AI-tell (Claude, 2025-2026)"
+
+  - rule_id: NEG_ACTION_NOTHING
+    severity: low
+    pattern: "\\b(?:(?:add(?:s|ed|ing)|chang(?:es|ed|ing)|cost(?:s|ing)|(?<=\\b(?:it|this|that|which)\\s+)cost|touch(?:es|ed|ing)|stor(?:es|ed|ing)|send(?:s|ing)|sent|sav(?:es|ed|ing)|settl(?:es|ed|ing)|earn(?:s|ed|ing)|gain(?:s|ed|ing)|charg(?:es|ed|ing)|collect(?:s|ed|ing)|load(?:s|ed|ing)|publish(?:es|ed|ing)|leak(?:s|ed|ing)|hid(?:es|ing)?|protect(?:s|ed|ing)|prov(?:es|ed|ing)|buy(?:s|ing)|bought|pa(?:ys|id|ying)|break(?:s|ing)|broke|remov(?:es|ed|ing)|introduc(?:es|ed|ing)|alter(?:s|ed|ing)|affect(?:s|ed|ing)|ship(?:s|ped)|fix(?:es|ed|ing)|solv(?:es|ed|ing)|delet(?:es|ed|ing)|drop(?:s|ped|ping)|block(?:s|ed|ing)|catch(?:es|ing)|caught|writ(?:es|ing)|wrote|spend(?:s|ing)|spent)|(?<=\\b(?:will|would|should|could|can|may|might|must|shall|they|we|you)\\s+(?:also\\s+|still\\s+|then\\s+|now\\s+)?)(?:add|change|cost|touch|store|send|save|settle|earn|gain|charge|collect|load|publish|leak|hide|protect|prove|buy|pay|break|remove|introduce|alter|affect|ship|fix|solve|delete|drop|block|catch|write|spend))\\s+(?:nothing\\b(?!\\s+(?:but|more|less|short|like|of)\\b)|none\\s+of\\b)"
+    explanation: "'changes nothing' negates the verb through its object; write 'does not change anything' (or 'did not', for the past)."
+    source: "AI-tell (Claude, 2025-2026)"
+
+  # "needs no retraining", "needed no signature". The idioms ("needs no introduction", "needs no
+  # lengthy introduction", "needs no explanation", "needs no excuses", "needs no further comment")
+  # are excluded.
+  - rule_id: NEG_NEEDS_NO
+    severity: low
+    pattern: "\\b(?:needs|needed|(?<=\\b(?:will|would|should|could|can|may|might|must|shall|they|we|you)\\s+(?:also\\s+|still\\s+|then\\s+|now\\s+)?)need)\\s+(?:no\\s+(?!(?:[a-z]+\\s+)?(?:introduction|explanation|elaboration|comment|apology|apologies|justification|excuses?|reminder|reminding|defen[cs]e|translation|words|telling)\\b|(?:further|more|less|longer|matter|one|doubt|other)\\b)[a-z][\\w-]*|nothing\\b(?!\\s+(?:but|more|less|short|like|of)\\b))"
+    explanation: "'needs no X' negates the verb through its object; write 'does not need any X' (or 'did not need', for the past)."
+    source: "AI-tell (Claude, 2025-2026)"

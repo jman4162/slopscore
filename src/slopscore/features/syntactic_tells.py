@@ -81,7 +81,7 @@ class SuperficialAnalysis:
 
     def _nlp_spans(self, doc: Document) -> list[Evidence]:
         """Dependency-parse path: a trailing adverbial/adjectival clause headed by a present
-        participle whose subtree carries no concrete entity or number is superficial."""
+        participle whose subtree contains no concrete entity or number is superficial."""
         spans: list[Evidence] = []
         parsed = parse(doc.cleaned_text)
         for sent in parsed.sents:

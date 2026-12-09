@@ -11,6 +11,8 @@ _DIMENSION_LABELS: dict[str, str] = {
     Dimension.insight_signaling.value: "Insight signaling / pseudo-profundity",
     Dimension.performative_candor.value: "Performative candor / manufactured sincerity",
     Dimension.metadiscourse.value: "Metadiscourse: writing about the writing",
+    Dimension.exposition_tropes.value: "Exposition tropes: staged and packaged technical prose",
+    Dimension.object_negation.value: "Object negation: 'adds no X', 'changes nothing'",
     Dimension.superficial_analysis.value: "Superficial '-ing' analysis",
     Dimension.weasel_attribution.value: "Vague / over-attribution",
     Dimension.parallelism.value: "Negative parallelism / rule of three",

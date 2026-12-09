@@ -45,6 +45,10 @@ research it cites:
 - Reinhart et al., "Do LLMs write like humans?" (PNAS 2025), present-participle / rhetorical style.
 - Geng & Trotta (arXiv:2404.08627), decline of "is/are" copulas in post-2022 writing.
 - Russell et al. (ACL 2025), humans detect AI near chance; expert LLM-users rely on lexical cues.
+- Geng & Trotta, "Human-LLM Coevolution" (Findings of ACL 2025): "delve" fell in arXiv abstracts
+  soon after it was publicized in early 2024, while "significant" kept rising.
+- Miletic & Falk (LREC 2026): 3,000 paragraphs from 2022 ACL papers and their GPT-3.5-turbo
+  "improvements"; the improved texts use longer words and show lower lexical diversity.
 
 Vocabulary drifts by model era (GPT-4 → GPT-4o → GPT-5); the lexicon tags terms with their era.
 
@@ -69,8 +73,60 @@ Vocabulary drifts by model era (GPT-4 → GPT-4o → GPT-5); the lexicon tags te
   articles, the rules score AUROC 0.484: no better than chance. That slice is weak evidence
   (editors may have cleaned a page after tagging it, and random current articles can contain AI
   text), but nothing in the evaluation shows the rules work on 2026 output.
+- **Object negation in finance, news, and dialogue.** "The card charges no foreign transaction
+  fee", "the ruling changes nothing", and "That changes nothing." are ordinary human sentences in
+  registers the measurement corpora barely cover ("earns no interest" and "pays no dividend" are
+  excluded). Each is one low-severity finding; suppress it inline or
+  use the `marketing` or `social` profile, which set the dimension to 0.8.
 - **Coverage.** Wikipedia/markup-specific and authorship-signal tells are intentionally excluded;
   slopscore is a general-prose tool.
+
+## v0.17: technical exposition and LaTeX input
+
+v0.17 reads LaTeX (`ingest/latex.py`) and adds `exposition_tropes`, a dimension for the habits of
+AI-revised technical prose: an economic metaphor for a result ("what the second stage buys"),
+findings in counted packages ("Three patterns emerge."), a misconception set up to be corrected,
+an answer to an objection nobody raised, a promise of a one-sentence summary, staged questions,
+approving adjectives in place of a property ("honest baselines"), and formula headings ("What the
+theorem says", "Why it holds"). The rules come from an editorial checklist written from one
+AI-revised statistics book; fixtures and documentation use fresh examples.
+
+It is a separate dimension because the profiles must invert: `academic` and `technical` set
+`metadiscourse` to 0.5 and `insight_signaling` to 0.6, since papers signpost and say "first
+principles" legitimately, but papers are where these tropes appear, so `exposition_tropes` is 1.1
+there. Like `metadiscourse` it is neither weak nor corroborating: full weight for itself, no vote
+on the weak dimensions. Rules-only, out of the ML `FEATURE_ORDER`.
+
+**Measured cost.** About 5,600 human documents: 1,000 pre-2018 arXiv full papers (4.7M words),
+3,000 paragraphs from 2022 ACL papers (Miletic & Falk), and the cached web, Wikipedia, MAGE,
+Gutenberg, benchmark, and fairness slices. One core rule matched one arXiv paper ("three ideas
+stand out as the guiding principles"); no other core rule matched any document. Fairness output,
+benchmark, and long-form metrics are unchanged from 0.16.0.
+
+**Unmeasured recall.** The GPT-3.5-turbo revisions of the same 3,000 ACL paragraphs do not match
+any rule either. Those revisions polish sentences inside one paragraph; the tropes here are
+document-scale staging, collected from a model revising whole chapters of a book. Every rule is
+low severity until the technical slice of the prompt pack (`scripts/eval/prompts.py`, write and
+revise prompts on 10 articles) measures it.
+
+### Object negation
+
+`object_negation` flags an action verb negated through its object ("the plugin adds no latency",
+"the flag changes nothing", "the migration needs no downtime") where human prose negates the verb
+("does not add any latency"). Tottie (1991) describes no-negation as concentrated on *be*,
+*have*, and existential *there*, so those verbs are never matched. Three core rules cover action
+verbs; a `--broad` tier adds reporting and stative verbs ("found no", "says nothing", "requires
+no"), which human writers also use.
+
+**Measured cost.** 0.14 core hits per 100,000 words over 8.6M words of human text (the cached
+corpora plus 4,600 pre-2022 Common Crawl pages sampled for the count), in 12 of about 7,100
+documents; none in the 1,000 arXiv papers. Fairness output is unchanged.
+
+**Recall is measured on Claude only.** About 700,000 words of Claude Code output from the
+maintainer's sessions carry 15 to 27 core hits per 100,000 words. GPT-era AI corpora do not
+match any core rule. The dimension is a style check for current Claude prose, not a general slop
+signal. At one hit per 3,800 to 6,700 words of Claude output, it lists findings and moves the
+score little. Weight 1.6, neither weak nor corroborating, rules-only.
 
 ## v0.3: learned scorer and evaluation
 
@@ -200,7 +256,7 @@ rather than contain it ("load-bearing", "doing the real work", "the crux of the 
 "pressure-test the claim") — borrowed from a higher-prestige essayist/rationalist register and empty
 only at density, which is why the patterns are context-gated (e.g. "load-bearing wall" is not
 flagged) and mostly low/medium severity. It is **rules-only**: excluded from the ML `FEATURE_ORDER`
-so the committed `slopscore-v0.5.json` model needs no retrain (`--scorer ml` computes but ignores
+so the committed `slopscore-v0.5.json` model does not need retraining (`--scorer ml` computes but ignores
 it). An opt-in broad tier (`--broad`) adds rationalist jargon (steelman, epistemic humility, first
 principles) that is legitimate in philosophy/tech writing; it is off by default because its
 false-positive risk is higher, and its home register is exactly where this jargon is earned.
@@ -249,7 +305,7 @@ is 1% because "their tells are sparse and per-100-word rates dilute them". So th
 `max(rate, concentration)`, where the concentration term is independent of document length.
 
 **The evidence gate is the fairness gate.** A marker only counts toward a run when its sentence
-carries no name, number, date, URL, or identifier. "In summary, Japan took 34 years to recover
+contains no name, number, date, URL, or identifier. "In summary, Japan took 34 years to recover
 from 1989" is a real summary sentence; "Precision matters here because the counter-argument will
 not survive sloppy phrasing" is not. Restatement scaffolding over a concrete fact is a documented
 ESL and simple-English clarity strategy, and this is what keeps the dimension off it. The same
@@ -318,8 +374,8 @@ ranking, which tracks density rather than hit count. The floor is opt-in and `me
 the only dimension that takes it. The false positive is a measurement these rows expose rather
 than one this dimension introduced, and fixing it properly needs its own calibration pass.
 
-A terminal-recap term for formulaic conclusions was also built and dropped: it changed nothing on
-any eval set, and similarity over shared vocabulary could not separate a restatement from a closer
+A terminal-recap term for formulaic conclusions was also built and dropped: it did not change any
+eval set result, and similarity over shared vocabulary could not separate a restatement from a closer
 that merely shares the body's subject (generic new advice 0.385 against a close paraphrase 0.333).
 
 Separately, a metadiscourse marker and a `formulaic_structure` template can both fire on one
@@ -333,7 +389,7 @@ adjective bolted to an abstract noun ("honest framing", "honest limits" standing
 "limitations"), and manufactured reluctance ("I don't say this lightly"). It is the third axis
 alongside the two above: `insight_signaling` flags fake *insight*, `weasel_attribution` fake
 *evidence*, and this one fake *vulnerability*. Like `insight_signaling` it is **rules-only**,
-excluded from the ML `FEATURE_ORDER` so the committed model needs no retrain.
+excluded from the ML `FEATURE_ORDER` so the committed model does not need retraining.
 
 It is a separate dimension rather than extra `insight_signaling` rules because the genre
 multipliers point the opposite way. `insight_signaling` boosts `social` to 1.15; candor sets it to
@@ -356,7 +412,7 @@ evidence spans; only the composite score stays low. The tells the dimension does
 filler over generic prose, which is where it was reported.
 
 **Fairness.** Bare sincerity adverbs (`genuinely`, `honestly` outside a clause opener) are
-`--broad`-only, matching the decision made for bare quantifiers above: they carry no discriminative
+`--broad`-only, matching the decision made for bare quantifiers above: they have no discriminative
 power and appear throughout ESL prose. The core tier's most important property is that ESL calques
 ("Honestly speaking", "Frankly speaking") do not fire, because `CANDOR_ADVERB_PARENTHETICAL`
 requires the comma directly after the adverb; `benchmark.jsonl` carries `non_native` rows asserting

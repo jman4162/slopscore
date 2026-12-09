@@ -1,0 +1,37 @@
+# Exposition-tropes BROAD tier. OFF by default (scored only with `--broad`). These forms are the
+# same staging moves as the core tier, but each also appears in ordinary lecture notes and
+# textbooks, so one occurrence says little. Use the tier as a self-editing highlighter.
+#
+# "In the next section" and other promises about adjacent chapters are deliberately absent from
+# both tiers: 77 of 400 human arXiv papers use them, and they are an IMRaD and ESL convention.
+
+rules:
+  # "Back to finance." "Back to the example." A scripted segue in lecture-video voice.
+  - rule_id: EXPO_BROAD_TOUR_GUIDE
+    severity: low
+    pattern: "{CLAUSE_START}back to (?:the |our )?[\\w-]+(?: [\\w-]+)?\\."
+    explanation: "Tour-guide transition ('Back to finance.'): start the paragraph on its content."
+    source: "AI-revised technical prose (2026)"
+
+  # "Not a classification of every conceivable construction." The limitation is legitimate;
+  # "every conceivable" inflates it.
+  - rule_id: EXPO_BROAD_THEATRICAL_SCOPE
+    severity: low
+    pattern: "\\bevery (?:conceivable|imaginable)\\b"
+    explanation: "Theatrical scope disclaimer ('every conceivable'): state the scope plainly."
+    source: "AI-revised technical prose (2026)"
+
+  # "The answer is about a joint spectrum, not the condition number of one matrix." One is good
+  # English; the tell is recurrence, which is why this is broad-only.
+  - rule_id: EXPO_BROAD_CORRECTIVE_ABOUT
+    severity: low
+    pattern: "\\b(?:is|are|was) (?:really |mostly |actually )?about [^.,;:!?]{3,60}, not (?:the|a|an|just|only|its)\\b"
+    explanation: "Corrective antithesis ('is about X, not Y'): if it recurs, state X and drop the contrast."
+    source: "AI-revised technical prose (2026)"
+
+  # "More computation is not always better." A result turned into a general admonition.
+  - rule_id: EXPO_BROAD_ADMONITION
+    severity: low
+    pattern: "\\bmore [\\w-]+ is not always better\\b"
+    explanation: "A calculation turned into a moral ('more X is not always better'): state the measured tradeoff."
+    source: "AI-revised technical prose (2026)"

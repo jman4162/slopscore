@@ -3,6 +3,115 @@
 All notable changes to slopscore. The PyPI distribution is `slopscore-lint`; the import package
 and the tool are named `slopscore`.
 
+## 0.17.0
+
+LaTeX input, technical-writing rules, and object negation. Schema 0.17.0 (new `exposition_tropes`
+and `object_negation` dimensions and the `latex` source type). Two new dimensions: eight core and
+four broad rules for exposition tropes, three core and two broad for object negation. No change to
+any existing rule, weight, or gate.
+
+The rules come from an editorial checklist for AI-revised technical books, shared with the
+maintainer as an agent skill. It lists 27 patterns. The five it shares with WP:AISIGNS (puffery,
+vague attribution, filler, "-ing" tails, uniformity) already fired in 0.16.0. Of the other 22,
+one example sentence each run through 0.16.0 matched a rule for one ("This distinction matters",
+`META_PROSE_ATTRIBUTE_SUBJECT`).
+
+- **LaTeX input.** `scan` reads `.tex` files, in batch and `--recursive` walks too. The reader
+  keeps paragraphs, section titles (as heading blocks), `\item` text, captions, and footnotes, and
+  drops the preamble, comments, verbatim and listings, tables, TikZ, the bibliography, and
+  `quote` environments. A formula becomes one backticked token, which the specificity feature
+  counts as a concrete item, so math-dense prose does not read as generic. `\cite` becomes `[1]`
+  and `\ref` `(1)`. Section titles never trigger the Title Case structure rule, since IEEE and
+  ACM house style requires it. `% slopscore-disable-next-line RULE` works as the HTML comment
+  does in Markdown, and a `% slopscore-disable-file` above `\documentclass` applies to the whole
+  file. As in TeX, a comment-only line inside a paragraph does not end it, and a commented-out
+  `\end{document}` does not end the scan. `\verb` text and `\url`/`\href` addresses pass through
+  untouched, so `\verb|50%|` and `a%20b` are not read as comments. `\input` is not followed.
+- **`exposition_tropes`** flags an economic metaphor for a result (`EXPO_ECONOMIC_METAPHOR`: "what
+  the second stage buys"), findings in counted packages (`EXPO_COUNTED_PACKAGE`: "Three patterns
+  emerge."), a misconception set up for correction (`EXPO_MISCONCEPTION_REVEAL`, both sentences
+  required), an answer to an objection nobody raised (`EXPO_UNRAISED_OBJECTION`), a promised
+  one-sentence summary (`EXPO_ONE_SENTENCE`), staged questions (`EXPO_QUESTION_STAGING`, colon
+  required), approving adjectives in place of a property (`EXPO_MORALIZED_PRECISION`: "honest
+  baselines"), and formula headings (`EXPO_HEADING_FORMULA`: "What the theorem says", "Why it
+  holds", "Data beats architecture"; matched only on a block of its own). `--broad` adds "Back
+  to X." transitions, "every conceivable", "is about X, not Y", and "more X is not always better".
+- **Why a new dimension.** The `academic` and `technical` profiles set `metadiscourse` to 0.5 and
+  `insight_signaling` to 0.6. Rules placed there would score weakest on papers, where these
+  tropes appear. `exposition_tropes` is 1.1 for both and 0.8 for `marketing` and `social`. Like
+  `metadiscourse` it is neither weak nor corroborating.
+- **Measured cost.** Counted against about 5,600 human documents: 1,000 pre-2018 arXiv full papers
+  (new eval-only source `fetch.py arxiv_body_pre2018`, 4.7M words), 3,000 paragraphs from 2022 ACL
+  papers (Miletic & Falk, LREC 2026), and every cached corpus and fairness slice. One core rule
+  matched one arXiv paper ("three ideas stand out as the guiding principles"); no other core rule
+  matched any human document. `slopscore-lint fairness` output is identical to 0.16.0, and
+  benchmark (AUROC 0.861, TPR at 1% FPR 0.329) and long-form (0.708) metrics are unchanged.
+- **Recall is unmeasured.** The GPT-3.5-turbo revisions of the same 3,000 ACL paragraphs do not
+  match any rule either: they polish sentences within one paragraph, and these tropes are
+  document-scale.
+  Every rule is low severity until a current-model slice measures it. The prompt pack gains a
+  technical section for that: 10 articles in statistics, signal processing, and electromagnetics,
+  each with a write prompt (from fact notes) and a revise prompt ("Improve the exposition of the
+  following section") over the article's lead section at its last revision before 2022.
+  `prompts.py fetch-technical` downloads those sections; they stay out of the repo.
+- **Left out, with reasons.** Promises about the next chapter: 77 of 400 human arXiv papers say
+  "in the next section". "This is not a coincidence" and "This is not a contradiction": ordinary
+  in proofs (2 of 400 papers for the first). "honest confidence intervals" and "honest forest":
+  statistics terms. "How it works" and "What this means" as headings: ordinary in human documents.
+  Mirror sentences, estimators with intentions, repeated caveats, recap boxes, and branded
+  procedures cannot be told from good writing with a pattern; each is a hand check in
+  `docs/unscored-patterns.md`.
+- **Docs.** New `docs/technical-writing.md`: scanning a paper, the profile, each rule with a
+  replacement, a pre-commit setup for `.tex`, and a baseline built from one's own pre-2022 papers.
+- **Fix.** `prompts.py import --with-human` no longer crashes when a source corpus is not cached;
+  it skips that corpus with a warning. A revise reply imported before `fetch-technical` has run
+  is reported as skipped instead of dropped without a message.
+- **Fix.** `scripts/eval/thresholds.py` with no `--dataset` crashed on the unlabeled
+  `technical_sources.jsonl` that `prompts.py fetch-technical` writes to the cache, and would have
+  pooled the lowercased arXiv full-text corpus, which is kept for per-rule counts, into the human
+  percentiles. It now reads only labeled files and skips `arxiv_body_pre2018.jsonl`.
+
+### Object negation
+
+The maintainer asked for a check on sentences such as "the tip screen adds no service charge" and "the
+flag changes nothing", and for the plain form in their place: "does not add a service charge",
+"did not change anything". Linguists call the first form no-negation and the second not-negation
+(Tottie 1991). No-negation is ordinary with *be*, *have*, and existential *there*; with an action
+verb, human prose negates the verb.
+
+- **`object_negation`** flags an action verb negated through its object: `NEG_ACTION_NO` ("the
+  plugin adds no latency", "the card charges no fee"), `NEG_ACTION_NOTHING` ("the flag changes
+  nothing", "keeping it costs nothing"), and `NEG_NEEDS_NO` ("the migration needs no downtime").
+  Each finding's explanation gives the not-negation rewrite. A base form counts only after a modal
+  or "we", "you", or "they" ("would add no", "we change nothing"), so a recipe's "add no salt"
+  stays quiet. `--broad` adds reporting and stative verbs, which human writers also use:
+  `NEG_REPORTING_VERB` ("found no matches", "says nothing about") and `NEG_GENERIC_VERB`
+  ("requires no setup", "does nothing").
+- **Measured cost.** 8.6M words of human text: the cached corpora listed above, plus about 3,000
+  general-web pages and 1,600 FineWeb-edu pages from Common Crawl dumps dated 2021 or earlier,
+  sampled for this count and not committed. The core rules matched 12 times (0.14 per 100,000
+  words) in 12 of about 7,100 documents. The 1,000 arXiv papers matched none after "costs no
+  generality" was excluded. `slopscore-lint fairness` output, with and without `--broad`, is
+  identical to 0.16.0.
+- **Measured recall, on Claude only.** About 700,000 words of Claude output from the maintainer's
+  own Claude Code sessions (not committed) carry 15 core hits per 100,000 words in plans and 27 in
+  chat replies; 23 of 122 plans contain at least one. GPT-era AI text (MAGE machine rows,
+  Wikipedia AI-cleanup articles) does not match any core rule, so benchmark and long-form metrics do not
+  move. The broad tier matches 2.4 per 100,000 human words (the arXiv papers contain 29 "shows
+  no" and 24 "found no") against 24 to 41 in Claude output, which is why it is opt-in.
+- **Scoring.** Every rule is low severity, and the dimension weight is 1.6. Like
+  `exposition_tropes` it is neither weak nor corroborating. `marketing` and `social` set it to 0.8
+  ("charges no annual fee" is product copy; "that changes nothing" is speech). At Claude's average
+  rate of one hit per 3,800 to 6,700 words, the dimension lists findings more than it moves the
+  score; the README shows how to list or gate on these findings alone.
+- **Never matched.** "has no", "is no", "there is no", "contains no"; comparatives ("costs no more
+  than"); the exclusive "nothing but"; the noun "cost" ("low cost no frills"); finance and time
+  collocations ("earns no interest", "pays no dividend", "spent no time"); and idioms ("makes no
+  sense", "loses no time", "pays no attention", "needs no introduction"). Not built: an automatic rewrite. The article ("a", "any",
+  or none) depends on the noun, and the better fix often restructures the sentence.
+- **Dogfood.** This repository's docs, docstrings, and comments used the construction 22 times (9
+  core, 13 broad), for example "the committed model needs no retrain". All are rewritten.
+
 ## 0.16.0
 
 The October 2026 WP:AISIGNS revision and Graphite's 2026 study. Schema unchanged (0.14.0).
@@ -232,7 +341,7 @@ Metadiscourse. Schema 0.14.0 (new `metadiscourse` dimension).
   *evidence-free* metadiscourse sentences, mapped `{2: 0.35, 3: 0.55, 4: 0.75, 5+: 0.90}` and
   independent of document length. A 3,307-word document with one buried three-sentence run reads
   0.55, and `--by-paragraph` puts that paragraph at 62.5 against ~10 for every other one.
-- **The evidence gate.** A marker only counts when its sentence carries no name, number, date,
+- **The evidence gate.** A marker only counts when its sentence contains no name, number, date,
   URL, or identifier. "In summary, Japan took 34 years to recover from 1989" is a real summary
   and is exempt; "Precision matters here because the counter-argument will not survive sloppy
   phrasing" is not. This is the fairness gate as much as the precision gate: ESL and
@@ -241,7 +350,7 @@ Metadiscourse. Schema 0.14.0 (new `metadiscourse` dimension).
   only here; `genericity` is calibrated against the digit-only count and is unchanged.
 - **A terminal-recap rule was built and then dropped.** It flagged a closing section that both
   announced itself as a summary and restated the body, implementing a report line the spec has
-  listed since v0.1. It produced no change on any of the three eval sets, and review found it
+  listed since v0.1. It did not change any of the three eval sets, and review found it
   could not do the job: shared vocabulary is not shared claims, and against a body of dated
   market facts a closer offering generic new advice scored 0.385 while a close paraphrase scored
   0.333. It also charged most for exactly the fact-restating sentences the dimension's own
@@ -286,7 +395,7 @@ Metadiscourse. Schema 0.14.0 (new `metadiscourse` dimension).
   (`{CLAUSE_START}` in the YAML) that refuses a line break after a bare word. Markers inside an
   HTML comment are not charged. The clause-initial rules that shipped in 0.13.0 keep their
   anchors. The release sweep wraps every plain-prose corpus document at 60 columns and again after
-  every bracket, quote, colon, and semicolon, and finds no added metadiscourse finding.
+  every bracket, quote, colon, and semicolon, and does not find any added metadiscourse finding.
 - **Known limits of `metadiscourse` on line-structured text, not fixed in 0.14.0.** Found in
   review. Turn the dimension off with `disabled_dimensions` if they matter for your input.
   - A hard wrap inside a quoted marker phrase can add a finding, because quotation marks are not
@@ -550,7 +659,7 @@ Hotfixes from an adversarial review. No score changes.
   "pressure-test the claim"). Context-gated (literal "load-bearing wall" is not flagged) and mostly
   low/medium severity, since density — not existence — is the tell. A distinct phenomenon from the
   WP:AILEGACY puffery in `significance_inflation`. Rules-only: excluded from the ML `FEATURE_ORDER`,
-  so the committed model needs no retrain. Also adds antithesis variants to `parallelism`
+  so the committed model does not need retraining. Also adds antithesis variants to `parallelism`
   ("not merely X but Y", "less about X, more about Y", the non-'it' em-dash form, "both/and").
 - Expanded `weasel_attribution` — the "fake evidence" axis complementary to slop's "fake insight":
   impersonal-passive attribution ("it is widely believed", "sources say"), unearned-certainty
@@ -587,7 +696,7 @@ Hotfixes from an adversarial review. No score changes.
 
 - Fix: inline `<!-- slopscore-disable... -->` suppression now works in Markdown. The Markdown
   ingester dropped HTML comment blocks before the suppression parser saw them, so
-  `disable-next-line`, `disable`/`enable`, and `disable-file` silently did nothing in `.md` files
+  `disable-next-line`, `disable`/`enable`, and `disable-file` were silently ignored in `.md` files
   (the documented primary format). slopscore control comments are now preserved and kept adjacent to
   the line they guard; other HTML is still stripped. Inline end-of-line `disable-line` already worked.
 

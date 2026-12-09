@@ -5,7 +5,7 @@ sit at the level of the whole document. They show up often in drafts that went t
 AI-assisted passes, and also in drafts nobody ran through a model. None of them can be checked
 with a regex and a word list without flagging good writing too, so slopscore leaves them to a
 human reader. This page is a checklist for that read, not an authorship test: finding these
-patterns in a document says nothing about who wrote it.
+patterns in a document is not evidence of who wrote it.
 
 Each entry gives the pattern, a short invented example, why slopscore does not score it, and how
 to check for it by hand.
@@ -27,7 +27,7 @@ the answer is none, delete it. State the thesis once, in the summary.
 ## A wrap-up paragraph closing every section
 
 **Example.** Each section ends on a paragraph that opens "This shows that..." or "Together,
-these steps..." and carries no number, name, or date.
+these steps..." and contains no number, name, or date.
 
 **Why it is not scored.** Some closers are worth keeping, and position alone does not separate
 them. slopscore flags the most formulaic openers (`FORMULAIC_LESSON_FRAME`: "the larger lesson
@@ -137,7 +137,7 @@ than as an archaeological explanation." "The guidance does not establish that th
 contamination problem."
 
 **Why it is not scored.** The October 2026 revision of WP:AISIGNS calls these the newest hedging
-pattern, nearly absent before mid-2026. They matched none of 90 Wikipedia articles tagged as
+pattern, nearly absent before mid-2026. They did not match any of 90 Wikipedia articles tagged as
 suspected AI text from July 2026 on, and "rather than" alone is more common in human text than
 AI text in every older corpus slopscore has. A rule would be unmeasured.
 
@@ -178,3 +178,69 @@ adjacent sentences (`REDUNDANT_ADJACENT_PAIR`).
 
 **How to check.** Read each paragraph's first two sentences. If the second only restates the
 first, delete one.
+
+## Mirror sentences
+
+**Example.** "The encoder compresses the input, and the decoder compresses the error." Two
+clauses built as exact mirrors, so the claim sounds cleaner than its qualifications allow.
+
+**Why it is not scored.** "X does A, and Y does B" is ordinary parallel structure, and most uses
+are correct. Telling a forced mirror from an apt one needs the claim's qualifications.
+
+**How to check.** For each mirrored pair, ask whether both halves hold to the same degree. If one
+half needs a condition the other does not, write two sentences and give each its condition.
+
+## Estimators with intentions
+
+**Example.** "Ridge decides which directions to shrink." "The smallest eigendirection prefers
+infinite shrinkage."
+
+**Why it is not scored.** "The model learns" and "the optimizer finds" are standard in machine
+learning writing, and a verb list cannot separate a figure of speech from a running personality.
+
+**How to check.** Replace each agency verb with what the method computes: "Ridge shrinks the
+coefficient along each eigendirection by a factor of d/(d + lambda)."
+
+## The same caveat twice
+
+**Example.** "The bound does not control the error in the coefficients." Two paragraphs later:
+"It says nothing about coefficient error."
+
+**Why it is not scored.** `REDUNDANT_REPEATED_SENTENCE` catches a repeat of 15 or more words with
+at most a word or two changed. A caveat restated in new words needs a model of meaning.
+
+**How to check.** List every "does not" and "is not" sentence in a section. Keep the first
+statement of each caveat and delete the rest.
+
+## A summary box that repeats the text
+
+**Example.** A paragraph advises comparing two baselines and reporting the tuning parameters; the
+box below it, titled with the two baselines, gives the same advice.
+
+**Why it is not scored.** The LaTeX reader keeps box contents as ordinary paragraphs, and a rule
+comparing a box with the paragraph before it is planned but not built.
+
+**How to check.** Read each box after the paragraph above it. If the box does not add a number,
+condition, or step, delete the box or the paragraph.
+
+## Branded procedures
+
+**Example.** "An Operational Playbook" as a section title for three fitting steps; "freeze the
+geometry" for fixing the kernel.
+
+**Why it is not scored.** "Playbook" and "audit" are standard terms in operations and security
+writing, so a word list would flag correct uses.
+
+**How to check.** Name the procedure by what it does: "Fitting procedure", "Fix the kernel
+bandwidth".
+
+## Promises about the next chapter
+
+**Example.** Each section ends "The next chapter measures..." after the chapter already opened
+with a roadmap.
+
+**Why it is not scored.** 77 of 400 human arXiv papers use "in the next section", and signposting
+is taught in academic and ESL writing courses.
+
+**How to check.** Keep the roadmap at the start of the chapter and drop the forward references at
+the end of sections, unless the next section depends on a result the reader must carry over.

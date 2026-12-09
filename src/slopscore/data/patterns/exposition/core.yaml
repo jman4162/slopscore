@@ -1,0 +1,99 @@
+# Exposition tropes (v0.17): habits of AI-revised technical prose (papers, textbooks, survey
+# chapters). The results are real; the tell is how they are staged and packaged: an economic
+# metaphor for what a method achieves ("what the penalty buys"), findings that arrive in counted
+# sets ("four facts stand out"), a misconception set up so that it can be corrected, objections
+# answered before anyone raised them, and headings that narrate the explanation ("What the bound
+# says", "Why it holds").
+#
+# Source: the editorial checklist of a scholarly-revision agent skill shared with the maintainer
+# (October 2026), written from one AI-revised statistics book. Examples below are written fresh.
+#
+# Human base rates. Each rule was counted against 1,000 pre-2018 arXiv full papers
+# (`ccdv/arxiv-summarization`, 4.7M words; lowercased, so the heading rule is untested there),
+# 3,000 paragraphs from 2022 ACL papers (Miletic & Falk, LREC 2026), the cached FineWeb-edu,
+# Wikipedia, MAGE, Gutenberg and benchmark corpora, and the simple_english/non_native fairness
+# slices: about 5,600 human documents. The counts are in each rule's comment. Recall is
+# unmeasured. The same 3,000 ACL paragraphs as revised by GPT-3.5-turbo match no rule either: the
+# rules target document-scale staging by current models, not sentence polishing. Every rule is
+# low severity until a generated slice measures it.
+#
+# This is the CORE tier. ../exposition_broad/ holds the forms that ordinary lecture notes also use.
+
+rules:
+  # "What the linear component buys", "How much GLS buys", "the information purchased by
+  # smoothness". The literal-purchase readings are excluded by subject, both right after "what"
+  # ("what the customer buys") and right before "buys" ("how much the average household buys",
+  # "what a ten dollar bill buys"). arXiv 0/1,000.
+  - rule_id: EXPO_ECONOMIC_METAPHOR
+    severity: low
+    pattern: "\\b(?:what|how much)\\s+(?!(?:the\\s+|a\\s+|an\\s+)?(?:customers?|consumers?|buyers?|shoppers?|households?|famil(?:y|ies)|governments?|compan(?:y|ies)|firms?|investors?|users?|clients?|he|she|they|we|you|i|people|someone|everyone|money|dollars?|cash)\\b)(?:the\\s+|this\\s+|that\\s+|an?\\s+)?(?:[\\w-]+\\s+){0,3}?(?<!\\b(?:customers?|consumers?|buyers?|shoppers?|households?|famil(?:y|ies)|governments?|compan(?:y|ies)|firms?|investors?|users?|clients?|people|money|dollars?|cash|bills?|euros?|pounds?)\\s+)(?:buys(?:\\s+us)?|can buy|bought us)\\b|\\b(?:information|accuracy|precision|stability|signal|power|variance reduction|robustness)\\s+(?:purchased|bought|paid for)\\s+(?:by|with)\\b|\\b(?:purchased|bought|paid for)\\s+by\\s+(?:the\\s+)?(?:smoothness|regularity|sparsity|structure|prior|penalty|assumptions?)\\b|\\bprices\\s+(?:hidden|latent)\\s+(?:signal|information|structure)\\b"
+    explanation: "Economic metaphor for a result ('what the penalty buys'): state the gain itself, e.g. 'the penalty halves the variance'."
+    source: "AI-revised technical prose (2026)"
+
+  # "Ridge regression is often introduced as a fix for collinearity. That description is
+  # incomplete." Both sentences are required: either alone is ordinary exposition. arXiv 0/1,000.
+  - rule_id: EXPO_MISCONCEPTION_REVEAL
+    severity: low
+    pattern: "\\b(?:is|are) (?:often|usually|commonly|typically|frequently|traditionally) (?:introduced|described|presented|taught|thought of|treated|framed|explained|motivated|viewed|seen) as\\b[^.!?]{0,160}[.!?]\\s+(?:that|this|the|such an?) (?:description|picture|framing|view|account|story|characterization|explanation|reading|intuition) is (?:incomplete|misleading|too narrow|partial|only (?:half|part) of (?:the )?(?:story|picture))\\b"
+    explanation: "A misconception set up to be corrected: explain the method directly instead of staging the reveal."
+    source: "AI-revised technical prose (2026)"
+
+  # "That is not an omission." "The difference is not a contradiction." An answer to an objection
+  # nobody raised. "This is not a coincidence" is excluded: 2/400 human arXiv papers use it, in
+  # its ordinary sense. arXiv 0/1,000 for the listed nouns.
+  - rule_id: EXPO_UNRAISED_OBJECTION
+    severity: low
+    pattern: "{CLAUSE_START}(?:that|this|it) is not an? (?:omission|oversight|inconsistency)\\b|{CLAUSE_START}the (?:difference|discrepancy|gap|tension|mismatch) is not an? (?:contradiction|paradox|inconsistency|error)\\b"
+    explanation: "Defends against an objection nobody raised: give the reason directly."
+    source: "AI-revised technical prose (2026)"
+
+  # "The argument in one sentence", "The book's argument fits in one sentence." A promise of a
+  # single-sentence summary. "line" counts only after "fits in": "prints the result in one line"
+  # is ordinary programming prose. arXiv 0/1,000.
+  - rule_id: EXPO_ONE_SENTENCE
+    severity: low
+    pattern: "\\b(?:the|this|our|its|whole|entire|[\\w-]+'s) (?:argument|idea|point|thesis|story|result|lesson|message|claim|insight)s? (?:in (?:one|a single) sentence|fits? in(?:to)? (?:one|a single) (?:sentence|line))\\b|{CLAUSE_START}in (?:one|a single) sentence:"
+    explanation: "Grand compression claim ('the argument in one sentence'): state the sentence without announcing it."
+    source: "AI-revised technical prose (2026)"
+
+  # "Four facts stand out", "Three patterns emerge", "the second example adds two lessons", "A
+  # transformer adds three things to a head." Findings delivered in counted packages. arXiv
+  # 1/1,000 ("three ideas stand out as the guiding principles"), the only human hit of any core
+  # rule. The "are worth noting" arm was dropped: 1/400 ("two things are worth noting").
+  - rule_id: EXPO_COUNTED_PACKAGE
+    severity: low
+    pattern: "\\b(?:two|three|four|five|six)\\s+(?:[\\w-]+\\s+)?(?:facts|lessons|things|points|observations|features|patterns|takeaways|ideas|themes)\\s+(?:stand out|emerge)\\b|\\badds?\\s+(?:two|three|four|another)\\s+(?:lessons?|disciplines?|cautions?|morals?|takeaways?|things)\\b"
+    explanation: "Results packaged in a counted set ('four facts stand out'): state the facts."
+    source: "AI-revised technical prose (2026)"
+
+  # "A nonlinear model raises an additional question: which geometry should the data select?"
+  # "Here the question changes." The prose announcing its own agenda. A colon is required after
+  # "question" so "raises a further question about X" stays quiet; bare "the question becomes" is
+  # excluded (1 human MAGE row). arXiv 0/1,000.
+  - rule_id: EXPO_QUESTION_STAGING
+    severity: low
+    pattern: "\\b(?:raises|poses|leaves|prompts) an? (?:additional|further|natural|obvious|deeper|second|new|harder|sharper) question\\s*:|{CLAUSE_START}(?:here|now) the question (?:changes|shifts|becomes)\\b|\\bthe question (?:changes|shifts)\\b"
+    explanation: "Exposition staged as a succession of questions: ask the question only if the next sentence answers it."
+    source: "AI-revised technical prose (2026)"
+
+  # "honest validation", "honest constants", "use calibrated language". An approving adjective in
+  # place of the statistical property meant (held-out, explicit, with stated coverage). The
+  # technical terms "honest confidence intervals" (Li 1989) and "honest trees/forests" (Wager &
+  # Athey) are standard and deliberately not listed. arXiv 0/1,000 for the listed nouns.
+  - rule_id: EXPO_MORALIZED_PRECISION
+    severity: low
+    pattern: "\\bhonest\\s+(?:validation|baselines?|comparisons?|constants?|error bars|evaluations?|benchmarks?|metrics?|uncertainty|bounds?|reporting|ablations?)\\b|\\bcalibrated\\s+(?:language|wording|prose|claims)\\b"
+    explanation: "Moralized precision ('honest validation'): name the property, e.g. 'held-out validation'."
+    source: "AI-revised technical prose (2026)"
+
+  # Headings that narrate the explanation ("What the bound says", "Why it holds"), counted
+  # symmetry ("One filter, two notations"; "Two Tests Answer Two Questions"), and slide slogans
+  # ("Structure beats tuning", "The penalty matters"). Matched only on a block of its own (a
+  # Markdown or LaTeX heading, or a one-line paragraph), so a wrapped line of running text never
+  # matches. "How it works" and "What this means" are deliberately absent: ordinary headings in
+  # human documentation and news, as are "What experts say" and "What the data says".
+  - rule_id: EXPO_HEADING_FORMULA
+    severity: low
+    pattern: "(?:(?<=\\A)|(?<=\\n\\n))(?:(?-i:What|Why) (?!(?:the )?(?:experts?|people|critics|data|users|customers|readers|fans|parents|doctors|scientists|researchers|others|analysts|investors|voters|economists|studies|research|polls?|numbers|law)\\b)(?:the |this |it |that |these |each )?(?:[\\w-]+ ){0,3}?(?:says|say|holds|hold|buys|buy)|(?-i:One|Two|Three|Four) [\\w-]+(?: [\\w-]+)?, (?:one|two|three|four|five) [\\w-]+|(?-i:Two|Three|Four) [\\w-]+ (?:answer|answers|solve|solves|explain|explains) (?:two|three|four) [\\w-]+|(?-i:[A-Z])[\\w-]+ beats [\\w-]+|(?-i:The) [\\w-]+ matters)\\.?(?=\\n\\n|\\Z)"
+    explanation: "Formula heading (tutorial, counted symmetry, or slogan): name the content, e.g. 'Bound on the excess risk'."
+    source: "AI-revised technical prose (2026)"

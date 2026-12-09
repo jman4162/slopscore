@@ -14,6 +14,7 @@ from slopscore.core import SlopScorer
 from slopscore.ingest import looks_like_url
 from slopscore.ingest.batch import iter_paths
 from slopscore.ingest.code import CODE_SUFFIXES as _CODE_SUFFIXES
+from slopscore.ingest.latex import LATEX_SUFFIXES as _LATEX_SUFFIXES
 from slopscore.ingest.website import WebExtraNotInstalled
 from slopscore.models import Report
 from slopscore.report import render_batch, render_console, to_json, to_markdown, to_sarif
@@ -234,7 +235,9 @@ def scan(
         raise typer.Exit(code=1)
 
 
-_SCANNABLE_SUFFIXES = {".txt", ".md", ".markdown", ".rst", ".json"} | _CODE_SUFFIXES
+_SCANNABLE_SUFFIXES = (
+    {".txt", ".md", ".markdown", ".rst", ".json"} | _CODE_SUFFIXES | _LATEX_SUFFIXES
+)
 
 
 def _resolve_batch_paths(
@@ -560,6 +563,16 @@ _DIMENSION_GUIDE: dict[str, str] = {
         "markers ('as noted above'), code glosses ('put simply:'), and prose-grading ('the "
         "defensible version is'). Scores the worst run of consecutive evidence-free meta "
         "sentences as well as their density. --broad adds bare code glosses at higher FPR."
+    ),
+    "exposition_tropes": (
+        "Tropes of AI-revised technical prose: economic metaphors ('what the penalty buys'), "
+        "counted packages ('four facts stand out'), a misconception set up to be corrected, "
+        "and tutorial headings ('What the bound says'). Boosted for academic and technical."
+    ),
+    "object_negation": (
+        "An action verb negated through its object ('adds no latency', 'changes nothing', "
+        "'needs no restart') where plain English says 'does not add'. --broad adds reporting "
+        "and stative verbs ('found no', 'says nothing', 'requires no')."
     ),
     "superficial_analysis": "Trailing '-ing' clauses that gesture at analysis without substance.",
     "weasel_attribution": "Vague sourcing ('experts say', 'studies show') with no specifics.",

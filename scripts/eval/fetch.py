@@ -15,6 +15,11 @@ Sources and their use:
                     construction) with educational score >= 3.5 -> human-good(0). Long-form.
 - ``arxiv_pre2022`` : arXiv abstracts submitted through 2021 (``gfissore/arxiv-abstracts-2021``,
                     CC0 metadata) -> human-good(0), academic register.
+- ``arxiv_body_pre2018`` : arXiv full-paper body text from Cohan et al. (2018) via
+                    ``ccdv/arxiv-summarization`` -> human(0), academic register. No licence is
+                    declared (arXiv papers carry their own), so it is **EVAL-ONLY**. The text is
+                    lowercased and tokenized with math as ``@xmath`` tokens: use it for per-rule
+                    hit counts, not for scored comparisons.
 - ``wiki_2023``   : ``wikimedia/wikipedia`` 20231101.en (CC-BY-SA-4.0) random articles ->
                     human-good(0), encyclopedic register. The snapshot postdates ChatGPT; most
                     article text is older, but treat the label as "not flagged", not "pre-LLM".
@@ -37,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -66,6 +72,9 @@ SOURCES: dict[str, Source] = {
     "slop_cshaib": Source("cshaib/slop (arXiv:2509.19163)", "MIT", False),  # not released
     "fineweb_edu_pre2022": Source("HuggingFaceFW/fineweb-edu (dump<=2021)", "ODC-BY", True),
     "arxiv_pre2022": Source("gfissore/arxiv-abstracts-2021", "CC0-1.0 (metadata)", True),
+    "arxiv_body_pre2018": Source(
+        "ccdv/arxiv-summarization (document)", "none declared; per-paper arXiv", False
+    ),  # eval-only
     "wiki_2023": Source("wikimedia/wikipedia 20231101.en", "CC-BY-SA-4.0", True),
     "gutenberg_essays": Source("gutenberg.org (public domain)", "Public domain", True),
 }
@@ -418,6 +427,41 @@ def fetch_arxiv_pre2022(per_class: int) -> Path:
     return _write("arxiv_pre2022", rows, {0: len(rows), 1: 0})
 
 
+_ARXIV_BODY_MAX_CHARS = 60000  # whole papers: per-rule document counts need the full text
+
+
+def _detokenize(text: str) -> str:
+    """Undo the dataset's tokenization (" ." -> ".", "( x )" -> "(x)", "a - b" -> "a-b")."""
+    text = re.sub(r" ([.,;:?!)\]])", r"\1", text)
+    text = re.sub(r"([(\[]) ", r"\1", text)
+    return text.replace(" - ", "-").replace(" '", "'")
+
+
+def fetch_arxiv_body_pre2018(per_class: int) -> Path:
+    """arXiv full-paper body text (Cohan et al. 2018) -> human(0). The human control for rules
+    aimed at academic body prose (``exposition_tropes``), which abstracts are too short to test."""
+    rows: list[dict] = []
+    offset = 0
+    while len(rows) < per_class and offset < 203000:
+        for row in _hf_rows("ccdv/arxiv-summarization", 25, offset, config="document"):
+            text = _detokenize(" ".join((row.get("article") or "").split()))
+            if len(text.split()) < 1000:
+                continue
+            rows.append(
+                {
+                    "text": text[:_ARXIV_BODY_MAX_CHARS],
+                    "label": 0,
+                    "bucket": "human_good",
+                    "subgroup": "arxiv_body",
+                }
+            )
+            if len(rows) >= per_class:
+                break
+        offset += 197  # stride so one subject area does not dominate
+        time.sleep(0.2)
+    return _write("arxiv_body_pre2018", rows, {0: len(rows), 1: 0})
+
+
 def fetch_wiki_2023(per_class: int) -> Path:
     """Random articles from the 20231101.en snapshot -> human-good(0). Strided offsets so the
     sample is not the alphabetical head of the dump."""
@@ -503,6 +547,7 @@ _FETCHERS = {
     "mage": fetch_mage,
     "fineweb_edu_pre2022": fetch_fineweb_edu_pre2022,
     "arxiv_pre2022": fetch_arxiv_pre2022,
+    "arxiv_body_pre2018": fetch_arxiv_body_pre2018,
     "wiki_2023": fetch_wiki_2023,
     "gutenberg_essays": fetch_gutenberg_essays,
     "fineweb_edu": fetch_fineweb_edu,

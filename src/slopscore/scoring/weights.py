@@ -49,6 +49,16 @@ DEFAULT_WEIGHTS: dict[Dimension, float] = {
     # NON_CORROBORATING_DIMENSIONS below. The core rule tier is high-precision only and the broad
     # tier holds every ESL-risky code gloss for their own sake, not to make it safe to corroborate.
     Dimension.metadiscourse: 2.0,
+    # Exposition tropes (v0.17): staging, packaging, and branding of technical results. One core
+    # rule matched 1 of 1,000 pre-2018 arXiv papers and the rest matched none, but recall rests on
+    # one book's examples, so it sits with metadiscourse: full weight for itself, no vote on
+    # anyone else.
+    Dimension.exposition_tropes: 2.0,
+    # Object negation (v0.17): "adds no latency", "changes nothing". About 0.1 hits per 100,000
+    # words of human text against 15 to 27 in Claude output, but every hit is a single
+    # construction that humans also use, so the weight sits below exposition_tropes and the
+    # dimension never unlocks the weak ones.
+    Dimension.object_negation: 1.6,
     # negative counterweight
     Dimension.human_writing_signals: -2.2,
 }
@@ -84,7 +94,9 @@ STATISTICAL_DIMENSIONS: frozenset[Dimension] = frozenset(
 # "mild" to 97.6 "severe" by counting every weak dimension at full weight document-wide. It is
 # not weak either — that damping is the failure it exists to fix — so it sits in neither set:
 # full weight for itself, no vote on anyone else.
-NON_CORROBORATING_DIMENSIONS: frozenset[Dimension] = frozenset({Dimension.metadiscourse})
+NON_CORROBORATING_DIMENSIONS: frozenset[Dimension] = frozenset(
+    {Dimension.metadiscourse, Dimension.exposition_tropes, Dimension.object_negation}
+)
 
 # The dimensions whose elevation unlocks full weight for the weak ones: strong AND span-backed.
 CORROBORATING_DIMENSIONS: frozenset[Dimension] = (

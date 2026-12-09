@@ -43,6 +43,9 @@ Pulled by `scripts/eval/fetch.py` into `~/.cache/slopscore/`; never redistribute
 | HC3 (Guo et al., 2023) | `Hello-SimpleAI/HC3` | **CC-BY-NC-4.0** | authorship | **eval-only**, never trains |
 | "Measuring AI Slop" | `cshaib/slop` (arXiv:2509.19163) | MIT | span-level slop | dataset not yet released (taxonomy used as the rubric) |
 | FineWeb-Edu, dumps <= 2021 | `fineweb_edu_pre2022` | ODC-BY | human-good (pre-LLM by construction) | thresholds, long-form benchmark |
+| arXiv full papers (Cohan et al. 2018) | `ccdv/arxiv-summarization` (`document`), `fetch.py arxiv_body_pre2018` | none declared; each arXiv paper carries its own | human, academic body text (lowercased, math as `@xmath`) | **eval-only** per-rule hit counts; never trains, never committed |
+| Technical revise sources | `scripts/eval/prompts.py fetch-technical`: lead sections of 10 Wikipedia articles at their last revision before 2022 | CC-BY-SA-4.0 | human; paired with model rewrites | **eval-only**, never committed |
+| ACL paragraphs and GPT-3.5 revisions (Miletic & Falk, LREC 2026) | github.com/FilipMiletic/ScientificCommunication, `data/LLM/gpt_sample_features.csv` | none declared | 3,000 human paragraphs from 2022 papers, each with a GPT-3.5-turbo "improved" version | **eval-only**, downloaded by hand for the 0.17 rule counts; never committed |
 | arXiv abstracts through 2021 | `gfissore/arxiv-abstracts-2021` | CC0 (metadata) | human-good, academic | thresholds, long-form benchmark |
 | Wikipedia 20231101.en | `wikimedia/wikipedia` | CC-BY-SA-4.0 | human-good ("not flagged"; snapshot postdates ChatGPT) | thresholds |
 | Project Gutenberg essays | gutenberg.org ids 16643, 2944, 205, 3600 | public domain | human-good, pre-1929 register | thresholds, never pooled |

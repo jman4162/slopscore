@@ -39,6 +39,8 @@ from slopscore.scoring.profiles import KNOWN_PROFILES  # noqa: E402
 
 CACHE = Path.home() / ".cache" / "slopscore"
 NEVER_POOLED = {"gutenberg"}
+# Cached corpora for per-rule hit counts only (see fetch.py): never scored here by default.
+COUNT_ONLY = frozenset({"arxiv_body_pre2018.jsonl"})
 CUTOFFS = (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75)
 MIN_N_P95 = 100
 MIN_N_P99 = 300
@@ -215,6 +217,12 @@ def render_markdown(results: dict[str, dict], strictness: str, sources: list[str
     return "\n".join(lines)
 
 
+def _labeled(path: Path) -> bool:
+    with path.open(encoding="utf-8") as fh:
+        first = fh.readline().strip()
+    return bool(first) and "label" in json.loads(first)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dataset", action="append", type=Path, help="labeled JSONL (repeatable)")
@@ -225,7 +233,12 @@ def main() -> None:
     ap.add_argument("--json", type=Path, default=ROOT / "eval" / "thresholds.json")
     args = ap.parse_args()
 
-    paths = args.dataset or sorted(CACHE.glob("*.jsonl"))
+    # The cache also holds files that are not scored comparisons: unlabeled source sections
+    # (prompts.py fetch-technical) and the lowercased arXiv full-text corpus kept for per-rule hit
+    # counts. The default picks only labeled files and skips the count-only ones.
+    paths = args.dataset or [
+        p for p in sorted(CACHE.glob("*.jsonl")) if p.name not in COUNT_ONLY and _labeled(p)
+    ]
     rows = [r for p in paths for r in load_jsonl(p) if len(r.text.split()) >= args.min_words]
     if not rows:
         sys.exit("no rows; fetch corpora first (scripts/eval/fetch.py)")

@@ -1,0 +1,22 @@
+# Object negation, BROAD tier (opt-in via --broad). The same construction as ../object_negation/
+# with reporting and stative verbs: "the scan found no matches", "the log shows nothing", "the
+# function returns nothing", "the theorem says nothing about rates", "the change does nothing".
+# Human writers use these freely (1,000 pre-2018 arXiv papers contain 29 "shows no" and 24
+# "found no"), so they never score by default. Use this tier to scrub your own drafts.
+#
+# Never matched, in either tier: "has no", "is no", "there is no", "contains no". Excluded here:
+# refusals ("she said no"), "no one", comparatives ("no more than"), and idioms ("makes no
+# sense", "makes no difference", "takes no prisoners", "loses no time", "took no part").
+
+rules:
+  - rule_id: NEG_REPORTING_VERB
+    severity: low
+    pattern: "\\b(?:(?:says|said|tells|told)\\s+(?:nothing\\b(?!\\s+(?:but|more|less|short|like|of)\\b)|none\\s+of\\b)|(?:shows|showed|shown|finds|found|reports|reported|returns|returned|matches|matched|flags|flagged|fires|fired|lists|listed|logs|logged|prints|printed|yields|yielded|produces|produced|detects|detected)\\s+(?:no\\s+(?!(?:more|less|fewer|longer|later|sooner|earlier|matter|one|doubt|other\\s+than)\\b)[a-z][\\w-]*|nothing\\b(?!\\s+(?:but|more|less|short|like|of)\\b)|none\\s+of\\b))"
+    explanation: "'found no X' / 'says nothing' negates the verb through its object; write 'did not find any X' / 'does not say anything'."
+    source: "AI-tell (Claude, 2025-2026)"
+
+  - rule_id: NEG_GENERIC_VERB
+    severity: low
+    pattern: "\\b(?:(?:does|did|means|meant)\\s+nothing\\b(?!\\s+(?:but|more|less|short|like|of)\\b)|(?:makes|made)\\s+no\\s+(?!(?:[a-z]+\\s+)?(?:sense|difference)\\b|(?:mistake|secret|bones|odds|more|less|longer|matter|one|doubt)\\b)[a-z][\\w-]*|(?:gives|gave|offers|offered|carries|carried|requires|required|takes|took|loses|lost)\\s+(?:no\\s+(?!(?:more|less|fewer|longer|later|sooner|matter|one|doubt|prisoners|part|quarter|time|generality|sleep|other\\s+than)\\b)[a-z][\\w-]*|nothing\\b(?!\\s+(?:but|more|less|short|like|of)\\b)|none\\s+of\\b))"
+    explanation: "'requires no X' / 'does nothing' negates the verb through its object; write 'does not require any X' / 'does not do anything', or say what it fails to do."
+    source: "AI-tell (Claude, 2025-2026)"

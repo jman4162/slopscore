@@ -9,8 +9,9 @@ from pathlib import Path
 
 from slopscore.config import DEFAULT_EXCLUDES
 from slopscore.ingest.code import CODE_SUFFIXES
+from slopscore.ingest.latex import LATEX_SUFFIXES
 
-_TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".rst", ".json"} | CODE_SUFFIXES
+_TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".rst", ".json"} | CODE_SUFFIXES | LATEX_SUFFIXES
 
 
 def _matches(rel: str, name: str, patterns: tuple[str, ...]) -> bool:

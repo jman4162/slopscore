@@ -25,8 +25,8 @@ class AuthorshipDetector(Protocol):
 
 class ReferenceDetector:
     """No-op example adapter: always returns 0.5 (no information). Demonstrates the interface and
-    ships nothing real. Replace with your own (e.g. a perplexity or Binoculars wrapper) behind the
-    ``[detectors]`` extra if you accept the limitations in the caveat."""
+    does not detect anything. Replace with your own (e.g. a perplexity or Binoculars wrapper)
+    behind the ``[detectors]`` extra if you accept the limitations in the caveat."""
 
     name = "reference-noop"
 
