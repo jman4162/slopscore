@@ -174,7 +174,7 @@ def render_markdown(results: dict[str, dict], strictness: str, sources: list[str
         "- Human-good sources: FineWeb-Edu pages from Common Crawl dumps dated 2021 or earlier "
         "(pre-LLM by construction), arXiv abstracts through 2021, random Wikipedia articles from "
         'the 2023-11 snapshot ("not flagged", not "pre-LLM"), and pre-1929 essays '
-        "(reported separately, never pooled).",
+        "(reported separately and not pooled with the others).",
         "",
         "| profile | n clean | n slop | clean P50 | P90 | P95 | P99 | recommended | FPR | TPR |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",

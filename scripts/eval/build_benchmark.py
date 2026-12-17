@@ -2,7 +2,7 @@
 
 Labels follow eval/RUBRIC.md (slop = low-quality writing, not authorship). All rows here are
 original, hand-authored, and license-clean (committable + train-eligible). Large external corpora
-(FinerWeb, FineWeb-Edu, Wikipedia AI-Cleanup) are fetched separately into the cache, never committed.
+(FinerWeb, FineWeb-Edu, Wikipedia AI-Cleanup) are fetched into the cache and are not committed.
 
 Run: python scripts/eval/build_benchmark.py  ->  writes eval/datasets/benchmark.jsonl
 """

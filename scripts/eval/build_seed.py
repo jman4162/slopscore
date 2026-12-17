@@ -3,8 +3,8 @@
 A small, hand-authored, license-clean seed corpus across the four buckets the spec calls for:
 human-good, raw-LLM-style slop, edited/humanized slop, and human-bad (vague human marketing/SEO).
 It is deliberately diverse to limit the leakage between the WP:AISIGNS-derived features and the
-labels. The large public corpora (RAID/MAGE/Kobak) are fetched separately (scripts/eval/fetch_*),
-never committed. Re-run: ``python scripts/eval/build_seed.py``.
+labels. The large public corpora (RAID/MAGE/Kobak) are fetched separately (scripts/eval/fetch_*)
+and are not committed. Re-run: ``python scripts/eval/build_seed.py``.
 
 label: 1 = slop patterns present, 0 = clean. subgroup is used for fairness slices.
 """

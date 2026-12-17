@@ -3,6 +3,46 @@
 All notable changes to slopscore. The PyPI distribution is `slopscore-lint`; the import package
 and the tool are named `slopscore`.
 
+## 0.17.1
+
+The "X, never Y" participle coda. Schema unchanged (0.17.0); one rule addition, no weight or gate
+changes.
+
+- **`PARALLEL_X_NEVER_Y`** (low, core): "two survey waves with separate instruments, never
+  pooled", "listed, never guessed", "can only be written, never read back". It is the antithesis
+  of `PARALLEL_X_NOT_Y` with "never" in the "not" slot: a negated past participle attached to a
+  phrase as a verdict, which does not say who did what. A reader found it twice in one paper,
+  and this repository's `docs/thresholds.md` had it too. The comma or dash must sit directly
+  before "never", so ", and never explained" stays quiet, and at most three words may follow
+  before the clause ends.
+- **Narrative and biography stay quiet.** The same surface is ordinary there, where "never" heads
+  a finite verb: "He worked hard, never complained", "The plan, however, never worked", "She was
+  single, never married". A passive participle takes no object, so "never told anyone" and
+  "never read it aloud" are skipped. Intransitive pasts and adjectival forms (worked, arrived,
+  complained, married, bored) and base forms ending in -ed (need, embed, shred) are excluded by
+  list. The rule also skips a sentence with an earlier "never" or "always" ("never smiled, rarely
+  spoke, never laughed", "always ask, never cut corners"), a sentence that opens on he, she,
+  they, or I and a lexical verb, inside quotes or parentheses too ("had lived" counts as
+  lexical, "have been" does not), and a sentence that opens on a short subject and a
+  comma-closed aside ("The bridge, built in 1890, never collapsed"). A single line break counts
+  as a space, so wrapping plain text does not add or remove a finding. Known limit: a noun
+  subject with a transitive verb used intransitively ("My father left town, never called")
+  fires.
+- **Measured cost.** 0 matches in 5.3M words of human text: the 1,000 pre-2018 arXiv papers, arXiv
+  abstracts, FineWeb-edu, Gutenberg essays, Wikipedia 2023, MAGE human rows, and the human rows of
+  the seed, benchmark, and long-form sets. Claude output from the maintainer's sessions carries
+  0.5 matches per 100,000 words in chat replies and 2.4 in plans. MAGE machine rows and both
+  Wikipedia AI-cleanup slices match none, so recall is claimed for Claude prose only.
+  `slopscore-lint fairness` output, with and without `--broad`, and the seed, benchmark, and
+  long-form metrics are identical to 0.17.0.
+- **Left out.** The relative clause ("two tracks that are never pooled"): Claude's six uses in
+  the same sessions are ordinary English ("a branch that was never pushed"). The ", not
+  <participle>" form (", not pushed", "cancelled, not failed"): Claude writes it 5.5 times per
+  100,000 words against 0.08 in human text, but most of those hits are status notes in chat
+  replies, so it needs its own count before it gets a rule.
+- **Dogfood.** The repository's prose used the coda eight times, for example "reported
+  separately, never pooled" and "never folded into the `slop_score`". All are rewritten.
+
 ## 0.17.0
 
 LaTeX input, technical-writing rules, and object negation. Schema 0.17.0 (new `exposition_tropes`

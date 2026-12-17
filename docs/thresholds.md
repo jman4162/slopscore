@@ -9,7 +9,7 @@ A **recommended `score_threshold`** is the smallest cutoff with pooled false-pos
 - **Stay under the clean P95** for the profile you write in: that is where documented human prose lands, and a draft above it is unusual enough to be worth a look at the findings.
 - **Gate CI at the recommended cutoff** with `score_threshold` (or `--fail-on-score`); the FPR column is the share of human-good documents that would fail.
 - **The TPR column is the recall on Wikipedia articles editors flagged as suspected AI-generated.** It is low. Those labels are subjective and often about citations or markup rather than prose, and the flagged articles are encyclopedic prose without the blog-style tells the rule packs target. Read a low TPR as "this gate will not catch wild Wikipedia slop", not as "the threshold is wrong".
-- Human-good sources: FineWeb-Edu pages from Common Crawl dumps dated 2021 or earlier (pre-LLM by construction), arXiv abstracts through 2021, random Wikipedia articles from the 2023-11 snapshot ("not flagged", not "pre-LLM"), and pre-1929 essays (reported separately, never pooled).
+- Human-good sources: FineWeb-Edu pages from Common Crawl dumps dated 2021 or earlier (pre-LLM by construction), arXiv abstracts through 2021, random Wikipedia articles from the 2023-11 snapshot ("not flagged", not "pre-LLM"), and pre-1929 essays (reported separately and not pooled with the others).
 
 | profile | n clean | n slop | clean P50 | P90 | P95 | P99 | recommended | FPR | TPR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

@@ -119,3 +119,34 @@ rules:
     pattern: "\\b(?:that(?:'s| is| was)|this(?:'s| is| was)) (?:a|an) [^.?!]{1,80}[.!?]\\s+(?:it|that|this)(?: is not| isn't|'s not| was not| wasn't) (?:a|an)\\b"
     explanation: "'That's X. It is not Y.' concession-then-denial antithesis across a sentence break."
     source: "WP:AIPARALLEL"
+
+  # v0.17.1: "X, never Y", the antithesis of PARALLEL_X_NOT_Y with "never" in the "not" slot: a
+  # negated past participle hung on a phrase as a verdict ("two survey waves with separate
+  # instruments, never pooled", "listed, never guessed", "can only be written, never read back"). It
+  # does not say who does what. Human base rate (December 2026): 0 matches in 5.3M words (1,000
+  # pre-2018 arXiv papers, arXiv abstracts, FineWeb-edu, Gutenberg essays, Wikipedia 2023, MAGE
+  # human rows, and the human rows of the seed, benchmark, and long-form sets). Claude output from
+  # the maintainer's sessions: 0.5 per 100,000 words in chat replies, 2.4 in plans. GPT-era AI text
+  # (MAGE machine rows, Wikipedia AI-cleanup) matched none, so recall is claimed for Claude prose
+  # only.
+  # The same surface is ordinary in narrative and biography, where "never" heads a finite verb ("He
+  # worked hard, never complained", "The plan, however, never worked", "She was single, never
+  # married"). Each guard below came from a review case: the comma or dash sits directly before
+  # "never" (", and never explained" is coordination); a passive participle takes no object, so
+  # "never told anyone" and "never read it aloud" are skipped; intransitive pasts and adjectival
+  # forms (worked, arrived, complained, married, bored) are listed out, as are base forms ending in
+  # -ed (need, embed, shred); a "never" or "always" earlier in the sentence ("never smiled, rarely
+  # spoke, never laughed", "always ask, never cut corners") skips it; so does a sentence that opens
+  # on he/she/they/I and a lexical verb, quotes and parentheses allowed ("had lived" counts as
+  # lexical, "have been" does not), and a sentence that opens on a short subject and a comma-closed
+  # aside ("The bridge, built in 1890, never collapsed"). At most three words may follow before the
+  # clause ends. A single line break counts as a space and a lone line end is not a clause end, so
+  # wrapping plain text does not add or remove a finding. Known limit: a noun subject with a
+  # transitive verb used intransitively ("My father left town, never called") fires. Left out: the
+  # relative clause ("tracks that are never pooled", ordinary English) and ", not <participle>" (",
+  # not pushed": mostly status notes).
+  - rule_id: PARALLEL_X_NEVER_Y
+    severity: low
+    pattern: "(?<=(?:,|[—–]|\\s-{1,2}(?=\\s))[ \\t]*\\n?[ \\t]*)(?<!\\b(?:never|always)\\b[^.?!;:]{0,120}(?:,|[—–]|\\s-{1,2}(?=\\s))[ \\t]*\\n?[ \\t]*)(?<!(?:\\A|\\n[ \\t]*\\n|[.!?;:][\\\"')\\]’”]*\\s+)[\\\"'(\\[“‘]*(?:he|she|they|i)\\s+(?=\\S)(?!(?:(?:am|is|are|was|were|be|been|can|could|will|would|shall|should|must|may|might)\\b|(?:have|has|had)\\s+been\\b))(?:[^.?!;:]|(?<=\\b(?:inc|ltd|co|corp|dr|mr|mrs|ms|prof|st|jr|sr|vs|etc|no|fig|gen|col|lt|sgt|capt|rev|mt|ave|dept))\\.){0,200})(?<!(?:\\A|\\n[ \\t]*\\n|[.!?;:][\\\"')\\]’”]*\\s+)[\\\"'(\\[“‘]*[^\\s,.!?;:]+(?:(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)[^\\s,.!?;:]+){0,3},[^,.!?;:]{1,60}(?:,|[—–]|\\s-{1,2}(?=\\s))[ \\t]*\\n?[ \\t]*)never(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)(?:(?!(?:need|feed|seed|speed|bleed|breed|heed|weed|proceed|succeed|exceed|indeed|deed|reed|steed|shed|embed|imbed|shred|bled|fled|sped|bred|worked|arrived|recovered|collapsed|appeared|complained|returned|wavered|failed|happened|materiali[sz]ed|existed|died|stopped|ceased|faltered|hesitated|mattered|lived|wondered|cried|laughed|smiled|frowned|flinched|blinked|panicked|rested|retired|graduated|responded|replied|objected|protested|looked|showed|travell?ed|moved|stayed|waited|listened|learned|agreed|disagreed|apologi[sz]ed|played|competed|voted|cared|minded|bothered|talked|asked|answered|noticed|reali[sz]ed|healed|aged|succeeded|emerged|occurred|relented|budged|yielded|surrendered|strayed|remarried|married|divorced|bored|tired|satisfied|interested|ashamed|worried|scared|frightened|amused|pleased|surprised|impressed|convinced|discouraged|disappointed|embarrassed|troubled|hurried|rushed|fazed|daunted)\\b)[a-z]{2,}ed|shown|seen|known|grown|drawn|thrown|taken|given|written|broken|chosen|spoken|hidden|forgotten|eaten|driven|frozen|stolen|proven|read|built|sent|kept|held|paid|spent|made|done|told)\\b(?!(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)(?:it|them|him|her|me|us|you|this|that|these|those|the|a|an|my|your|his|its|our|their|any|anything|anyone|anybody|one|why|how|what|whether|if)\\b)(?=(?:(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)[\\w'][\\w'-]*){0,3}(?:[ \\t]*\\n?[ \\t]*(?:[.;:,)!?—–]|--|[-*+•](?=\\s))|[ \\t]*(?:\\Z|\\n[ \\t]*\\n)))"
+    explanation: "'X, never Y' hangs a negated participle on a phrase as a verdict; say what is done ('are analyzed separately') or negate the verb ('are not pooled')."
+    source: "AI-tell (Claude, 2025-2026)"

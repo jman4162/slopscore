@@ -278,8 +278,8 @@ This distinction shapes every API and report decision:
   over-polished, LLM-associated writing patterns — plus per-dimension scores, a separate
   confidence score, and **evidence spans** (exact char offsets that triggered each finding).
 - It must **never** claim "this was written by AI." Any authorship signal (v0.4+ detector
-  adapters) is kept in a separate field (`ai_authorship_signal`), never folded into the
-  `slop_score`. The rationale (detector brittleness, false positives on non-native English,
+  adapters) is kept in a separate field (`ai_authorship_signal`) and is not folded into
+  the `slop_score`. The rationale (detector brittleness, false positives on non-native English,
   paraphrase evasion) is documented in the spec — preserve that separation.
 - Positioning is "Vale/ruff for AI-slop writing patterns," not "another GPTZero clone."
   Conservative by default: prefer false negatives over false accusations.
@@ -307,7 +307,7 @@ This distinction shapes every API and report decision:
 v0.2: genre profile tuning + `calibrate` (personal baseline from your own corpus), HTML report
 with highlighted spans, batch/recursive scanning. v0.3: trained interpretable model (logistic
 regression / LightGBM over the same features). v0.4: optional authorship-signal detector adapters
-(Binoculars, Fast-DetectGPT) in a separate `ai_authorship_signal` field — never folded into
+(Binoculars, Fast-DetectGPT) in a separate `ai_authorship_signal` field that does not feed
 `slop_score`. v1.0: GitHub Action, SARIF output, evaluation benchmark, model card, docs site.
 See `BACKGROUND_INFORMATION.local.md` for the full plan and the target JSON schema.
 

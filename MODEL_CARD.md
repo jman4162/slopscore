@@ -205,7 +205,8 @@ reproduction are in `eval/RESULTS.md` (`python scripts/eval/report.py`). Two eva
   "Measuring AI Slop", arXiv:2509.19163) slop vs clean text, with `simple_english` and `non_native`
   fairness slices. In-sample (overlaps the training seed); measures discrimination on overt slop.
 - Wikipedia AI-Cleanup (40 rows): articles editors flagged as suspected AI-generated vs random
-  articles. Held-out and eval-only (subjective labels, never used for training).
+  articles. Held-out and eval-only: the labels are subjective, so these rows are not used
+  for training.
 
 | set | scorer | AUROC | PR-AUC | TPR@1%FPR | ECE |
 |---|---|---|---|---|---|

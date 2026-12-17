@@ -1,4 +1,4 @@
-"""Prompt pack for a hand-generated 2026 AI slice (eval-only, never committed as data).
+"""Prompt pack for a hand-generated 2026 AI slice (eval-only; the replies are not committed).
 
 Every cached corpus predates the mid-2026 patterns Wikipedia's AI Cleanup project now lists as
 most common, so new rules could be measured only for false-positive cost. This pack gets
