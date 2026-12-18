@@ -10,6 +10,7 @@ from rich.text import Text
 from slopscore.models import Label, Report
 from slopscore.report.batch import BatchReport
 from slopscore.report.markdown import _DIMENSION_LABELS
+from slopscore.report.notes import coverage_notes, summary_line
 
 _LABEL_STYLE: dict[Label, str] = {
     Label.low: "green",
@@ -65,11 +66,13 @@ def render(report: Report, console: Console | None = None) -> None:
     meta = (
         f"confidence {s.confidence}  ·  profile {report.input.profile}  ·  "
         f"strictness {s.strictness}  ·  {report.input.word_count} words  ·  "
-        f"{report.input.language}"
+        f"{report.input.language}  ·  {summary_line(report)}"
     )
     body = Text.assemble(header, "\n", (meta, "dim"))
     if s.abstained and s.abstention_reason:
         body.append("\n" + s.abstention_reason, style="yellow")
+    for note in coverage_notes(report):
+        body.append("\n" + note, style="yellow")
     console.print(Panel(body, expand=False))
 
     table = Table(title="Dimensions", show_edge=False, pad_edge=False)

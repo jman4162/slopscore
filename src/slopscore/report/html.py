@@ -9,6 +9,7 @@ reader's ``prefers-color-scheme``.
 from __future__ import annotations
 
 from slopscore.models import Evidence, Report
+from slopscore.report.notes import coverage_notes, summary_line
 
 _HINT = (
     "HTML reports require the optional report extra. "
@@ -43,6 +44,8 @@ def to_html(report: Report) -> str:
             dims=dims,
             highlighted=highlighted,
             warnings=report.warnings,
+            summary=summary_line(report),
+            notes=coverage_notes(report),
         )
     )
 
@@ -111,7 +114,8 @@ mark sup { font-size: .7em; }
   <span style="font-size:1rem">({{ score.label.value }}{% if score.abstained %}, abstained{% endif %})</span>
 </div>
 <p class="meta">confidence {{ score.confidence }} &middot; profile {{ meta.profile }} &middot;
-  {{ meta.word_count }} words &middot; {{ meta.language }}</p>
+  {{ meta.word_count }} words &middot; {{ meta.language }} &middot; {{ summary }}</p>
+{% for n in notes %}<p class="warn">{{ n }}</p>{% endfor %}
 {% if score.abstained %}<p class="warn">Abstained: {{ score.abstention_reason }}</p>{% endif %}
 
 <h2>Dimensions</h2>

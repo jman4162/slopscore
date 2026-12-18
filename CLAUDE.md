@@ -74,7 +74,7 @@ Key invariants when extending:
 - Dimensions: lexical_markers, formulaic_structure, significance_inflation, insight_signaling,
   performative_candor (weak), superficial_analysis, weasel_attribution, parallelism,
   copula_avoidance, genericity, redundancy, cadence_sameness, formatting_tells (weak),
-  structure_tells (weak, v0.13: Markdown block shape from `Document.blocks`),
+  structure_tells (weak, v0.13: Markdown block shape from `Document.blocks`; v0.18 bold leads),
   prompt_residue, metadiscourse, exposition_tropes (v0.17), object_negation (v0.17),
   human_writing_signals (negative). `genericity`, `cadence_sameness`, `redundancy`,
   and `human_writing_signals` are STATISTICAL (no spans, low weight, never corroborate).
@@ -121,9 +121,9 @@ via `ast`/`tokenize`; JS/TS JSDoc/comments via regex) and routes by suffix in `i
 extracted prose (same contract as markdown). `cli.py:fairness_cmd` (`slopscore-lint fairness`)
 reports per-rule false-positive rate on the `simple_english`/`non_native` benchmark slices; `scan
 --by-paragraph` scores each paragraph worst-first. **Decided non-goals** (in `MODEL_CARD.md`): no
-model retrain, no XGBoost/GBDT (features are the ceiling, not the model class; trees break the
-numpy-only path + transparency + fairness). The `[nlp]` feature work (NER genericity, semantic
-redundancy, burstiness) is the v0.7 roadmap.
+model retrain, no XGBoost/GBDT (the features set the ceiling, and a new model class would not raise
+it; trees break the numpy-only path + transparency + fairness). The `[nlp]` feature work (NER
+genericity, semantic redundancy, burstiness) is the v0.7 roadmap.
 
 Insight-signaling (v0.7): a new `insight_signaling` dimension flags pseudo-profundity tells that
 announce insight rather than contain it ("load-bearing", "doing the real work", "the crux of the
@@ -155,8 +155,8 @@ dimensions never contradict. The `--broad` mechanism was generalized: `features/
 exposes `broad_packs()` and `scorer.py` re-scores every broad-capable pack (insight_signaling and
 weasel_attribution today). Bureaucratese (utilize/facilitate/"due to the fact that") stays advisory
 in `--suggest`; `ascertain` was added there. Prose-fiction frequency tics (just/that/really) are a
-deliberate non-goal — per-author frequency, not a static list (a future `calibrate.py` baseline
-feature).
+deliberate non-goal: their frequency varies per author, so a static list cannot capture them (a
+future `calibrate.py` baseline feature).
 
 Performative candor (v0.9): the third axis after fake insight (`insight_signaling`) and fake
 evidence (`weasel_attribution`) — fake *vulnerability*. `performative_candor` flags a point framed
@@ -194,7 +194,7 @@ make it unlike the other packs.
   recovered by re-deriving runs from the document, never from the span text. **Line-structured paragraphs
   never form a run.** A paragraph containing a line break or an HTML comment contributes no
   sentence to a run, and a marker in it is judged against the evidence in the whole paragraph.
-  This is a conservative rule, not a guarantee: it does not make wrapped text score the same as
+  The rule is conservative and has limits: it does not make wrapped text score the same as
   flat, and review round 10 found cases where wrapping still adds a finding (a wrap inside a quoted
   marker phrase). CHANGELOG 0.14.0 lists the known limits. Do not replace the rule with
   per-fragment handling: review rounds 5 to 9 tried skipping, re-joining, flattening, and fragment
@@ -227,7 +227,7 @@ non-scoring superset compiled with the same `regex` flags as the YAML rule files
 whole surface without them moving.
 
 Exposition tropes and LaTeX (v0.17): `ingest/latex.py` extracts the prose of `.tex` files with a
-hand-written pass (no TeX engine, no macro expansion, `\input` not followed). Math becomes one
+hand-written pass (no TeX engine, no macro expansion, and `\input` is not followed). Math becomes one
 backticked token so `specificity.py`'s backtick identifier pattern counts it as concrete; `\cite`
 becomes `[1]` and `\ref` `(1)` for the same reason. Section titles become `heading` blocks and
 **never** set `title_case` (IEEE/ACM house style). `% slopscore-...` comments are rewritten to the
@@ -252,6 +252,23 @@ no", "shows no", "says nothing", "requires no", "does nothing") in the broad tie
 29 "shows no" and 24 "found no". Base forms count only after a modal or "we"/"you"/"they", so
 imperatives ("add no salt") stay quiet. GPT-era corpora contain none of these forms, so the
 benchmark cannot measure recall; re-count against human corpora before widening the verb list.
+
+Density gates and coverage (v0.18): a YAML rule may carry `min_count`, `min_per_1000`,
+`defer_to`, and `skip_quoted` (`_ruleset.py:Rule`). `find_matches` drops a gated rule's hits when
+the document is under its gate, and a feature that loads a gated rule MUST re-apply
+`apply_density_gates` in `prune_spans` and `score_spans` (`tests/test_density_gate.py` enforces
+it), so suppressing hits below the gate removes the rest. A hit inside a `defer_to` rule's span is
+not emitted but still counts. `PARALLEL_COMMA_NOT_DENSITY` is the first gated rule: 0 of 2,400
+human rows clear it, recall is Claude-only and low. Do not add "rather than"/"instead of" to it.
+`STRUCTURE_BOLD_SENTENCE_LEADS` reads `BlockMeta.lead_start/lead_end` (the offsets of a block's
+opening bold text, recorded by the Markdown ingester with or without a colon) and follows the same
+gate-and-prune contract in `features/structure.py`; labels of under 3 words and question-word
+labels do not count, or `docs/unscored-patterns.md` fires at 0.97. Its human control is `fetch.py
+design_docs` (raw Markdown, count-only in `thresholds.py`); the other corpora are plain text and
+cannot test it. The Markdown ingester also counts prose words in skipped tables and blockquotes
+(`RawSource.skipped_words` to `InputMeta.skipped_words`/`coverage`), and `report/notes.py`
+prints the findings count, the coverage, and the low-coverage and few-findings notes in every
+format. Neither affects the score.
 
 ## Project state
 

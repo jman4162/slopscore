@@ -90,12 +90,36 @@ def _bold_lead(el: Element) -> bool:
     return tail.lstrip().startswith(":")
 
 
+def _strong_lead(el: Element) -> str:
+    """The text of the strong emphasis a block opens on, or "" when it opens on anything else."""
+    children = getattr(el, "children", None)
+    if not isinstance(children, list) or not children:
+        return ""
+    first = children[0]
+    if not isinstance(first, inline.StrongEmphasis):
+        return ""
+    return _inline_text(first).strip()
+
+
 def _title_case(text: str) -> bool:
     words = re.findall(r"[A-Za-z][A-Za-z'-]*", text)
     if len(words) < 4:
         return False
     content = [w for w in words[1:] if w.lower() not in _SMALL_WORDS]
     return bool(content) and all(w[0].isupper() for w in content)
+
+
+def _prose_words(el: Element) -> int:
+    """Words of prose inside a skipped container (table cells, quoted paragraphs). Code inside
+    it is not prose and is not counted."""
+    if isinstance(el, (block.FencedCode, block.CodeBlock, block.HTMLBlock)):
+        return 0
+    if isinstance(el, (block.Paragraph, block.Heading, gfm.TableCell)):
+        return len(_inline_text(el).split())
+    children = getattr(el, "children", None)
+    if not isinstance(children, list):
+        return 0
+    return sum(_prose_words(c) for c in children if isinstance(c, Element))
 
 
 class _Collector:
@@ -105,6 +129,7 @@ class _Collector:
         self.pending: list[str] = []
         self.break_pending = False
         self.offset = 0
+        self.skipped_words = 0
 
     def add(
         self,
@@ -116,13 +141,21 @@ class _Collector:
         emoji_lead: bool = False,
         title_case: bool = False,
         bold_chars: int = 0,
+        strong_lead: str = "",
     ) -> None:
+        prefix = 0
         if self.pending:
-            text = "\n".join(self.pending) + "\n" + text
+            head = "\n".join(self.pending) + "\n"
+            prefix = len(head)
+            text = head + text
             self.pending.clear()
         if self.out:
             self.offset += 2  # the "\n\n" joiner
         start = self.offset
+        lead_start = lead_end = 0
+        if strong_lead and text.startswith(strong_lead, prefix):
+            lead_start = start + prefix
+            lead_end = lead_start + len(strong_lead)
         self.out.append(text)
         self.offset += len(text)
         self.blocks.append(
@@ -136,6 +169,8 @@ class _Collector:
                 title_case=title_case,
                 bold_chars=bold_chars,
                 break_before=self.break_pending,
+                lead_start=lead_start,
+                lead_end=lead_end,
             )
         )
         self.break_pending = False
@@ -154,6 +189,8 @@ def _walk(el: Element, col: _Collector, in_list: bool = False) -> None:
             col.break_pending = True
             continue
         if isinstance(child, _SKIP_BLOCKS):
+            if isinstance(child, (gfm.Table, block.Quote)):
+                col.skipped_words += _prose_words(child)
             continue
         if isinstance(child, (block.Heading, block.Paragraph)):
             text = _inline_text(child).strip()
@@ -177,18 +214,24 @@ def _walk(el: Element, col: _Collector, in_list: bool = False) -> None:
                     bold_lead=_bold_lead(child),
                     emoji_lead=emoji,
                     bold_chars=bold,
+                    strong_lead=_strong_lead(child),
                 )
         else:
             _walk(child, col, in_list or isinstance(child, block.ListItem))
 
 
-def markdown_to_prose_with_blocks(md_text: str) -> tuple[str, list[BlockMeta]]:
+def _collect(md_text: str) -> _Collector:
     document = _PARSER.parse(md_text)
     col = _Collector()
     _walk(document, col)
     if col.pending:  # control comments with no following block (e.g. trailing disable-file)
         col.add("\n".join(col.pending), kind="paragraph")
         col.pending.clear()
+    return col
+
+
+def markdown_to_prose_with_blocks(md_text: str) -> tuple[str, list[BlockMeta]]:
+    col = _collect(md_text)
     return "\n\n".join(col.out), col.blocks
 
 
@@ -197,5 +240,11 @@ def markdown_to_prose(md_text: str) -> str:
 
 
 def ingest_markdown(md_text: str, source: str = "<string>") -> RawSource:
-    prose, blocks = markdown_to_prose_with_blocks(md_text)
-    return RawSource(text=prose, source_type=SourceType.markdown, source=source, blocks=blocks)
+    col = _collect(md_text)
+    return RawSource(
+        text="\n\n".join(col.out),
+        source_type=SourceType.markdown,
+        source=source,
+        blocks=col.blocks,
+        skipped_words=col.skipped_words,
+    )

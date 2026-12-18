@@ -174,6 +174,11 @@ def _extract_filtered(
     return result.model_copy(update={"spans": kept})
 
 
+def _coverage(scored: int, skipped: int) -> float:
+    total = scored + skipped
+    return round(scored / total, 4) if total else 1.0
+
+
 def score_document(doc: Document, settings: Settings) -> Report:
     from slopscore.features.catalog import known_suppression_names
     from slopscore.suppress import parse_suppressions
@@ -248,6 +253,8 @@ def score_document(doc: Document, settings: Settings) -> Report:
             profile=settings.profile,
             language=doc.language,
             word_count=doc.word_count,
+            skipped_words=doc.skipped_words,
+            coverage=_coverage(doc.word_count, doc.skipped_words),
         ),
         score=Score(
             slop_score=slop_score,

@@ -38,6 +38,7 @@ def build_document(raw: RawSource) -> Document:
         # Block offsets index the ingested prose; keep them only if ftfy left its length alone.
         blocks=list(raw.blocks) if len(canonical) == len(raw.text) else [],
         quoted=quoted_ranges(cleaned),
+        skipped_words=raw.skipped_words,
     )
 
 

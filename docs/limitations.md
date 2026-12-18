@@ -25,6 +25,11 @@ formulaic, generic, low-specificity, over-polished patterns, which occur in low-
   figure is ever derived. A reader found a 5,000-word design document inflated and repetitive
   after it scored under 10. [Patterns slopscore does not score](unscored-patterns.md) lists
   what to check by hand.
+- **Markdown tables and blockquotes are not scored.** Every report prints the findings count and
+  the coverage, the share of the document's prose words that were scored, next to the score. It
+  adds a note when coverage is under 70% or when a long document scored "low" with very few
+  findings. A document that keeps most of its prose in tables can score low because most of it
+  was never read.
 
 See the project `MODEL_CARD.md` for measured numbers and the real-corpus (MAGE) experiment.
 

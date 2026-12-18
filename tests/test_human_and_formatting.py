@@ -49,3 +49,14 @@ def test_formatting_tells_quiet_on_plain_text() -> None:
     doc = _doc("The cat sat on the mat. It was a sunny day, and the birds sang.")
     result = FormattingTells().extract(doc, "blog")
     assert result.score == 0.0
+
+
+def test_approximator_before_a_number_counts_once() -> None:
+    # v0.18: "about 8,600" is one human marker (the number), not two.
+    from slopscore.features.human_signals import _CONCRETE, _HEDGES
+
+    text = "About 8,600 bikes need checks, roughly $3 each, around 9 a.m. on most days."
+    assert _HEDGES.findall(text) == []
+    assert len(_CONCRETE.findall(text)) == 3
+    # Without a number the word is still a hedge.
+    assert len(_HEDGES.findall("It took about as long as we thought, roughly.")) == 2

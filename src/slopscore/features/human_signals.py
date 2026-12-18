@@ -32,9 +32,11 @@ _SUPERLATIVE = re.compile(
     re.IGNORECASE,
 )
 # Genuine hedges/intensifiers common in human prose (distinct from AI 'it is worth noting').
+# v0.18: an approximator before a number ("about 8,600", "roughly $3") is not counted, because
+# _CONCRETE already counts the number: one token used to score twice.
 _HEDGES = re.compile(
-    r"\b(?:perhaps|maybe|roughly|about|around|nearly|arguably|likely|seems? to|tends? to|"
-    r"a (?:bit|little)|sort of|kind of)\b",
+    r"\b(?:perhaps|maybe|arguably|likely|seems? to|tends? to|a (?:bit|little)|sort of|kind of)\b"
+    r"|\b(?:roughly|about|around|nearly)\b(?![ \t]+[$€£]?\d)",
     re.IGNORECASE,
 )
 # Concrete numbers, years, measurements, money. One alternative: a digit run already covers

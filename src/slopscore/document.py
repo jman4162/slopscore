@@ -30,6 +30,8 @@ class Document:
     blocks: list[BlockMeta] = field(default_factory=list)
     # Ranges of cleaned text inside double quotes (someone else's words).
     quoted: list[tuple[int, int]] = field(default_factory=list)
+    # Prose words the ingester dropped (Markdown tables and blockquotes); see RawSource.
+    skipped_words: int = 0
 
     def in_block_kind(self, clean_start: int, kinds: frozenset[str]) -> bool:
         """True when the cleaned offset falls inside a block of one of ``kinds``."""

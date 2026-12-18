@@ -76,7 +76,7 @@ The pre-commit hook scans Markdown and plain text by default. Widen `files` for 
 ```yaml
 repos:
   - repo: https://github.com/jman4162/slopscore
-    rev: v0.17.1
+    rev: v0.18.0
     hooks:
       - id: slopscore-lint
         files: '\.(tex|md)$'

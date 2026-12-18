@@ -40,7 +40,7 @@ from slopscore.scoring.profiles import KNOWN_PROFILES  # noqa: E402
 CACHE = Path.home() / ".cache" / "slopscore"
 NEVER_POOLED = {"gutenberg"}
 # Cached corpora for per-rule hit counts only (see fetch.py): never scored here by default.
-COUNT_ONLY = frozenset({"arxiv_body_pre2018.jsonl"})
+COUNT_ONLY = frozenset({"arxiv_body_pre2018.jsonl", "design_docs.jsonl"})
 CUTOFFS = (25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75)
 MIN_N_P95 = 100
 MIN_N_P99 = 300
@@ -234,8 +234,9 @@ def main() -> None:
     args = ap.parse_args()
 
     # The cache also holds files that are not scored comparisons: unlabeled source sections
-    # (prompts.py fetch-technical) and the lowercased arXiv full-text corpus kept for per-rule hit
-    # counts. The default picks only labeled files and skips the count-only ones.
+    # (prompts.py fetch-technical), and two corpora kept for per-rule hit counts (the lowercased
+    # arXiv full text and the raw-Markdown design documents). The default picks only labeled
+    # files and skips the count-only ones.
     paths = args.dataset or [
         p for p in sorted(CACHE.glob("*.jsonl")) if p.name not in COUNT_ONLY and _labeled(p)
     ]

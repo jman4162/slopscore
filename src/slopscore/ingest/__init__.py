@@ -22,6 +22,9 @@ class RawSource:
     # Block structure recorded by the Markdown ingester (offsets index ``text``). Empty for
     # sources with no structure to record.
     blocks: list[BlockMeta] = field(default_factory=list)
+    # Words of prose the ingester saw and did not pass on to scoring: Markdown table cells and
+    # blockquotes (v0.18). Code is not counted; it is not prose. Feeds ``InputMeta.coverage``.
+    skipped_words: int = 0
 
 
 def from_string(text: str, source: str = "<string>") -> RawSource:

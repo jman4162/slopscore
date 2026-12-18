@@ -15,7 +15,12 @@ import regex as re
 
 from slopscore.document import Document
 from slopscore.features._nlp import is_nlp_available, parse
-from slopscore.features._ruleset import Rule, find_matches, load_rules_from_directory
+from slopscore.features._ruleset import (
+    Rule,
+    apply_density_gates,
+    find_matches,
+    load_rules_from_directory,
+)
 from slopscore.features.base import per_hundred_words, register, saturating, severity_rate_score
 from slopscore.models import Dimension, Evidence, FeatureResult, Severity
 
@@ -152,7 +157,13 @@ class Parallelism:
     def rule_ids(self) -> frozenset[str]:
         return frozenset(r.rule_id for r in self._rules) | {"PARALLEL_RULE_OF_THREE"}
 
+    def prune_spans(self, doc: Document, spans: list[Evidence]) -> list[Evidence]:
+        # PARALLEL_COMMA_NOT_DENSITY is density-gated: hits that survive suppression may no
+        # longer clear the gate on their own.
+        return apply_density_gates(doc, self._rules, spans)
+
     def score_spans(self, doc: Document, profile: str, spans: list[Evidence]) -> float:
+        spans = apply_density_gates(doc, self._rules, spans)
         return severity_rate_score(doc, spans, self._full_scale)
 
     def extract(self, doc: Document, profile: str) -> FeatureResult:

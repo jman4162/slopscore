@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from slopscore.models import Dimension, Report
+from slopscore.report.notes import coverage_notes, summary_line
 
 _DIMENSION_LABELS: dict[str, str] = {
     Dimension.lexical_markers.value: "AI-marker phrase density",
@@ -37,6 +38,8 @@ def to_markdown(report: Report) -> str:
         f"- **Confidence:** {s.confidence}",
         f"- **Profile:** {report.input.profile} · **Strictness:** {s.strictness}",
         f"- **Words analyzed:** {report.input.word_count} · **Language:** {report.input.language}",
+        f"- **Findings:** {summary_line(report)}",
+        *[f"- **Note:** {note}" for note in coverage_notes(report)],
         "",
         "## Dimensions",
         "",

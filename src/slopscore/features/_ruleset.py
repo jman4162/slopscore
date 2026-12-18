@@ -19,6 +19,7 @@ __all__ = [
     "DEFAULT_FLAGS",
     "SEVERITY_WEIGHT",
     "Rule",
+    "apply_density_gates",
     "compile_rule_pattern",
     "expand_pattern",
     "find_matches",
@@ -84,6 +85,21 @@ class Rule:
     pattern: re.Pattern[str]
     explanation: str
     source: str = ""  # optional citation (e.g. "Kobak 2025"), for the model card
+    # Density gate (v0.18). A gated rule's hits count only when the document holds at least
+    # ``min_count`` of them AND at least ``min_per_1000`` per 1,000 words; below that, every hit
+    # is dropped. For constructions that are ordinary English once and a tell when dense.
+    min_count: int = 0
+    min_per_1000: float = 0.0
+    # Rules that already charge this construction. A hit inside one of their spans is not
+    # emitted again, but still counts toward the gate: the gate measures the document.
+    defer_to: frozenset[str] = frozenset()
+    # Skip matches inside double quotes for this rule alone, as ``find_matches(skip_quoted=True)``
+    # does for a whole pack: a quoted example is under discussion, not in use.
+    skip_quoted: bool = False
+
+    @property
+    def gated(self) -> bool:
+        return self.min_count > 0 or self.min_per_1000 > 0
 
 
 def _rules_from_yaml(raw: dict[str, Any]) -> list[Rule]:
@@ -96,6 +112,10 @@ def _rules_from_yaml(raw: dict[str, Any]) -> list[Rule]:
                 pattern=compile_rule_pattern(entry["pattern"]),
                 explanation=entry["explanation"],
                 source=entry.get("source", ""),
+                min_count=int(entry.get("min_count", 0)),
+                min_per_1000=float(entry.get("min_per_1000", 0.0)),
+                defer_to=frozenset(entry.get("defer_to", []) or []),
+                skip_quoted=bool(entry.get("skip_quoted", False)),
             )
         )
     return rules
@@ -124,13 +144,19 @@ def load_rules_from_directory(*parts: str) -> list[Rule]:
 
 def find_matches(doc: Document, rules: list[Rule], *, skip_quoted: bool = False) -> list[Evidence]:
     """Run every rule over the cleaned text. With ``skip_quoted``, matches that fall wholly inside
-    a quotation are dropped: they are someone else's words, not the author's."""
+    a quotation are dropped: they are someone else's words, not the author's.
+
+    Gated rules (``Rule.gated``) are then held to their density gate, so a feature that returns
+    these spans already obeys it. A feature that loads a gated rule must also re-apply the gate
+    to the spans that survive filtering (``apply_density_gates`` from ``prune_spans`` and
+    ``score_spans``); ``tests/test_density_gate.py`` checks that every such feature does.
+    """
     from slopscore.normalize.quotes import inside_quotes
 
     spans: list[Evidence] = []
     for rule in rules:
         for m in rule.pattern.finditer(doc.cleaned_text):
-            if skip_quoted and inside_quotes(doc.quoted, m.start(), m.end()):
+            if (skip_quoted or rule.skip_quoted) and inside_quotes(doc.quoted, m.start(), m.end()):
                 continue
             spans.append(
                 doc.evidence(
@@ -141,4 +167,38 @@ def find_matches(doc: Document, rules: list[Rule], *, skip_quoted: bool = False)
                     explanation=rule.explanation,
                 )
             )
-    return spans
+    for rule in rules:
+        if not rule.defer_to:
+            continue
+        owners = [s for s in spans if s.rule_id in rule.defer_to]
+        spans = [
+            s
+            for s in spans
+            if s.rule_id != rule.rule_id
+            or not any(o.start_char <= s.start_char and s.end_char <= o.end_char for o in owners)
+        ]
+    return apply_density_gates(doc, rules, spans)
+
+
+def apply_density_gates(doc: Document, rules: list[Rule], spans: list[Evidence]) -> list[Evidence]:
+    """Drop every hit of a gated rule whose document-wide count is under its gate.
+
+    The count is the rule's own surviving hits plus its pattern's matches inside the surviving
+    spans of the rules it defers to. A construction therefore counts only while some finding for
+    it survives, so disabling or suppressing hits takes the rest below the gate with them and
+    the evidence and the points leave together. Idempotent; spans of ungated rules pass through.
+    """
+    drop: set[str] = set()
+    words = max(doc.word_count, 1)
+    for rule in rules:
+        if not rule.gated:
+            continue
+        count = sum(1 for s in spans if s.rule_id == rule.rule_id)
+        if count == 0:
+            continue
+        count += sum(len(rule.pattern.findall(s.span)) for s in spans if s.rule_id in rule.defer_to)
+        if count < rule.min_count or 1000.0 * count / words < rule.min_per_1000:
+            drop.add(rule.rule_id)
+    if not drop:
+        return spans
+    return [s for s in spans if s.rule_id not in drop]

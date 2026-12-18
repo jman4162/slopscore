@@ -52,11 +52,11 @@
       "metrics": {
         "n": 149,
         "n_positive": 70,
-        "auroc": 0.9098,
-        "pr_auc": 0.9196,
+        "auroc": 0.9096,
+        "pr_auc": 0.9195,
         "tpr_at_1fpr": 0.5857,
         "tpr_at_5fpr": 0.6429,
-        "ece": 0.0681,
+        "ece": 0.068,
         "brier": 0.1175
       },
       "selective": {
@@ -143,12 +143,12 @@
       "metrics": {
         "n": 180,
         "n_positive": 60,
-        "auroc": 0.7077,
-        "pr_auc": 0.5309,
+        "auroc": 0.7084,
+        "pr_auc": 0.5314,
         "tpr_at_1fpr": 0.0667,
         "tpr_at_5fpr": 0.15,
-        "ece": 0.2131,
-        "brier": 0.2504
+        "ece": 0.2123,
+        "brier": 0.2499
       },
       "selective": {
         "coverage": 1.0,
@@ -220,12 +220,12 @@
       "metrics": {
         "n": 180,
         "n_positive": 90,
-        "auroc": 0.8454,
-        "pr_auc": 0.8658,
+        "auroc": 0.8456,
+        "pr_auc": 0.8659,
         "tpr_at_1fpr": 0.2556,
-        "tpr_at_5fpr": 0.4667,
-        "ece": 0.378,
-        "brier": 0.3579
+        "tpr_at_5fpr": 0.4556,
+        "ece": 0.3774,
+        "brier": 0.3571
       },
       "selective": {
         "coverage": 0.9,
@@ -283,12 +283,12 @@
       "metrics": {
         "n": 180,
         "n_positive": 90,
-        "auroc": 0.4834,
-        "pr_auc": 0.4944,
+        "auroc": 0.4843,
+        "pr_auc": 0.4945,
         "tpr_at_1fpr": 0.0,
         "tpr_at_5fpr": 0.0111,
-        "ece": 0.4267,
-        "brier": 0.4283
+        "ece": 0.4264,
+        "brier": 0.4281
       },
       "selective": {
         "coverage": 0.8722222222222222,

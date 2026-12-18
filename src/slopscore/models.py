@@ -10,7 +10,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-SCHEMA_VERSION = "0.17.0"
+SCHEMA_VERSION = "0.18.0"
 
 # Disclaimers every report carries. The middle line encodes the core conservatism principle
 # (corroborated by research: single tells are weak; ESL writers are over-flagged).
@@ -139,6 +139,11 @@ class InputMeta(BaseModel):
     profile: str
     language: str
     word_count: int
+    # v0.18: prose words the ingester saw but did not score (Markdown tables and blockquotes),
+    # and the scored share of all prose words. A document that moves its prose into tables can
+    # score low because most of it was never read; coverage says so.
+    skipped_words: int = 0
+    coverage: float = Field(default=1.0, ge=0.0, le=1.0)
 
 
 class Dimensions(BaseModel):

@@ -26,6 +26,10 @@ Sources and their use:
 - ``gutenberg_essays`` : public-domain essays (Emerson, Thoreau, Montaigne) chunked to ~400
                     words -> human-good(0). Pre-1929 register: reported as its own subgroup and
                     NEVER pooled with modern prose.
+- ``design_docs`` : Markdown design documents (Rust RFCs, Go designs, Swift Evolution proposals,
+                    Kubernetes KEPs), each repo pinned to its last commit before November 2022 ->
+                    human(0). Raw Markdown, for rules that read block structure. **EVAL-ONLY**
+                    per-rule counts.
 
 Every row carries ``word_count``; ``--full`` fetches whole Wikipedia articles instead of leads so
 the 300-word threshold set is reachable.
@@ -77,6 +81,11 @@ SOURCES: dict[str, Source] = {
     ),  # eval-only
     "wiki_2023": Source("wikimedia/wikipedia 20231101.en", "CC-BY-SA-4.0", True),
     "gutenberg_essays": Source("gutenberg.org (public domain)", "Public domain", True),
+    "design_docs": Source(
+        "Rust RFCs, Go designs, Swift proposals, Kubernetes KEPs (pinned Oct 2022)",
+        "MIT/Apache-2.0, BSD-3-Clause, Apache-2.0",
+        False,
+    ),  # eval-only
 }
 
 
@@ -543,7 +552,86 @@ def fetch_gutenberg_essays(per_class: int) -> Path:
     return _write("gutenberg_essays", rows, {0: len(rows), 1: 0})
 
 
+# Design documents in Markdown, each repo pinned to its last commit before November 2022 so every
+# file predates ChatGPT. (owner/repo, commit, path regex, licence, subgroup)
+_DESIGN_REPOS: tuple[tuple[str, str, str, str, str], ...] = (
+    (
+        "rust-lang/rfcs",
+        "88761776fc6246354224844b22499d3ef58468dc",
+        r"^text/.*\.md$",
+        "MIT OR Apache-2.0",
+        "design_rust_rfc",
+    ),
+    (
+        "golang/proposal",
+        "6319a08cb531d3359e7a8cac8a63a9c5e0f8360a",
+        r"^design/.*\.md$",
+        "BSD-3-Clause",
+        "design_go",
+    ),
+    (
+        "apple/swift-evolution",
+        "ca68ce8e70b0f2eac18e5bb9c975ec66e3bb052c",
+        r"^proposals/.*\.md$",
+        "Apache-2.0",
+        "design_swift",
+    ),
+    (
+        "kubernetes/enhancements",
+        "36204df6ed3aa8c3c0a7773b2b9f62edd5c44f7d",
+        r"^keps/.*/README\.md$",
+        "Apache-2.0",
+        "design_kep",
+    ),
+)
+_DESIGN_MIN_WORDS = 800
+
+
+def fetch_design_docs(per_class: int) -> Path:
+    """Markdown design documents (language RFCs, Go designs, Swift proposals, Kubernetes KEPs)
+    -> human(0). Raw Markdown is kept, not extracted text, because the rules this set exists to
+    test read block structure (bold paragraph leads). ``per_class`` documents of 800+ words are
+    sampled per repo with a fixed seed. **EVAL-ONLY** per-rule counts: count-only in
+    ``thresholds.py`` so ``docs/thresholds.md`` stays comparable."""
+    import random
+
+    rows: list[dict] = []
+    for repo, sha, pattern, licence, subgroup in _DESIGN_REPOS:
+        tree = _get_json(f"https://api.github.com/repos/{repo}/git/trees/{sha}?recursive=1")
+        paths = sorted(
+            t["path"]
+            for t in tree.get("tree", [])
+            if t.get("type") == "blob" and re.search(pattern, t["path"])
+        )
+        random.Random(20261217).shuffle(paths)
+        taken = 0
+        for path in paths:
+            url = f"https://raw.githubusercontent.com/{repo}/{sha}/{urllib.parse.quote(path)}"
+            req = urllib.request.Request(url, headers={"User-Agent": _UA})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                text = resp.read().decode("utf-8", errors="replace")
+            if len(text.split()) < _DESIGN_MIN_WORDS:
+                continue
+            rows.append(
+                {
+                    "text": text,
+                    "label": 0,
+                    "bucket": "human_good",
+                    "subgroup": subgroup,
+                    "format": "markdown",
+                    "license": licence,
+                    "url": url,
+                }
+            )
+            taken += 1
+            if taken >= per_class:
+                break
+            time.sleep(0.1)
+    return _write("design_docs", rows, {0: len(rows), 1: 0})
+
+
 _FETCHERS = {
+    "design_docs": fetch_design_docs,
     "mage": fetch_mage,
     "fineweb_edu_pre2022": fetch_fineweb_edu_pre2022,
     "arxiv_pre2022": fetch_arxiv_pre2022,

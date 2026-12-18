@@ -49,16 +49,17 @@ Pulled by `scripts/eval/fetch.py` into `~/.cache/slopscore/`; never redistribute
 | arXiv abstracts through 2021 | `gfissore/arxiv-abstracts-2021` | CC0 (metadata) | human-good, academic | thresholds, long-form benchmark |
 | Wikipedia 20231101.en | `wikimedia/wikipedia` | CC-BY-SA-4.0 | human-good ("not flagged"; snapshot postdates ChatGPT) | thresholds |
 | Project Gutenberg essays | gutenberg.org ids 16643, 2944, 205, 3600 | public domain | human-good, pre-1929 register | thresholds, never pooled |
+| Markdown design documents | `fetch.py design_docs`: 40 each from rust-lang/rfcs, golang/proposal, apple/swift-evolution, and kubernetes/enhancements, each pinned to its last commit before November 2022 | MIT or Apache-2.0 (Rust), BSD-3-Clause (Go), Apache-2.0 (Swift, Kubernetes) | human, raw Markdown | **eval-only** per-rule hit counts for rules that read block structure; count-only in `thresholds.py`; never committed |
 
 The thresholds report (`scripts/eval/thresholds.py`, `docs/thresholds.md`) uses only the sources
 above plus the Wikipedia AI-Cleanup positives; HC3 (CC-BY-NC) is excluded from published
 aggregates as well as from training.
 
 Notes on accuracy of the above: Wikipedia AI-Cleanup labels are subjective editor judgments (a
-real-world signal, but noisy), so they are eval-only. MAGE/RAID label authorship, not slop, so they
-serve only as the authorship-null check, not as slop training data. Grokipedia is excluded (a
-non-commercial clause covers part of its corpus). The web-quality sources are a proxy for slop, not
-the same construct, and are not in the headline numbers.
+real-world signal, but noisy), so they are eval-only. MAGE/RAID label authorship rather than slop, so
+they serve only as the authorship-null check and never as slop training data. Grokipedia is excluded (a
+non-commercial clause covers part of its corpus). The web-quality sources are a proxy for slop that
+measures a related construct, and they are left out of the headline numbers.
 
 ## Rules we follow
 

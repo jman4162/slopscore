@@ -189,7 +189,7 @@ slopscore-lint scan post.md --format html -o report.html          # highlighted-
 ```yaml
 repos:
   - repo: https://github.com/jman4162/slopscore
-    rev: v0.17.1
+    rev: v0.18.0
     hooks:
       - id: slopscore-lint
         args: ["--fail-on", "high"]
@@ -278,6 +278,14 @@ for f in Path("posts").glob("*.md"):
 ```
 
 ## Status
+
+v0.18: two density-gated rules from a reader's 12,000-word strategy document that scored under
+10. Mid-sentence ", not X" contrasts count only at 5 or more and 1.5 or more per 1,000 words, and
+paragraphs that open on a bold sentence count only when they are 35% or more of a document. None
+of 2,400 human rows clears the first gate, and none of 141 Markdown design documents clears the
+second. Every report
+now prints the findings count and the coverage, the share of prose words scored, because Markdown
+tables are not read.
 
 v0.17: LaTeX input and `exposition_tropes`, a dimension for AI-revised technical prose: economic
 metaphors for results, findings in counted packages, a misconception set up to be corrected,

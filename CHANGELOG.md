@@ -3,6 +3,92 @@
 All notable changes to slopscore. The PyPI distribution is `slopscore-lint`; the import package
 and the tool are named `slopscore`.
 
+## 0.18.0
+
+Two density-gated rules, coverage in every report, and a Markdown control set of design
+documents. Schema 0.18.0 (`input.skipped_words`, `input.coverage`); no weight or gate changes.
+
+A reader ran 0.17.0 on a 12,000-word strategy document that its readers found hard to read and
+full of machine-writing patterns. It scored under 10, inside the range of 19 human design
+documents. Their notes traced the gap to rule coverage: the document's main habits had no rule,
+or a rule that fires on one narrow phrasing only. This release adds the two rules that held up
+against human text and reports how much of a document the score rests on. Both rules sit in weak
+dimensions, so they add findings but do not lift such a document out of "low". A weight change
+waits for numbers from the new control set.
+
+- **`PARALLEL_COMMA_NOT_DENSITY`** (low): mid-sentence ", not X" contrasts at a density that no
+  human document in the corpora reaches ("Repairs follow the schedule, not the complaints").
+  One contrast is ordinary English. The rule fires at 5 or more hits and 1.5 or more per 1,000
+  words, and then every hit is a finding. Idioms and hedges are excluded ("not only", "not
+  least", "not that it matters", "not more than 12 newton metres"), as are participial clauses
+  ("He left, not knowing why"). A hit inside a `PARALLEL_X_NOT_Y` or `PARALLEL_X_NOT_Y_CODA`
+  finding is not charged twice, but it counts toward the gate. "rather than" and "instead of"
+  stay out for the reasons in 0.16.0. Hits inside double quotes are examples and do not count.
+- **Density gates** are a rule-file feature: `min_count`, `min_per_1000`, and `defer_to` on any
+  YAML rule. The scorer applies the gate again to the hits that survive suppression and
+  `disabled_rules`, so suppressing enough hits removes the rest, and the findings and their
+  points leave together. A test fails if a feature loads a gated rule without re-applying the
+  gate.
+- **`STRUCTURE_BOLD_SENTENCE_LEADS`** (low at 35% of paragraphs, medium at 50%): paragraph after
+  paragraph that opens on a bold sentence ("**Repairs wait on paperwork.** A mechanic files three
+  forms..."). `STRUCTURE_BOLD_DENSITY` missed this shape because each lead is short next to its
+  paragraph. Only paragraphs of 8 or more words count, in documents with 10 or more of them, and
+  a lead must read as a sentence: 3 or more words, ending in "." or ";". Two-word labels ("Space
+  overhead.") and question-word labels ("How to check.") are left out. Counting every
+  bold-opened paragraph would have put this repository's `docs/unscored-patterns.md` at 0.97.
+  The Markdown ingester now records where a block's opening bold text starts and ends, with or
+  without a colon.
+- **Measured.** Of 2,400 human rows (1,000 pre-2018 arXiv papers, FineWeb-edu, Gutenberg
+  essays, Wikipedia 2023, MAGE and long-form human rows, and 160 Markdown design documents), 0
+  clear the ", not X" gate. GPT-era AI rows (MAGE, long-form, both Wikipedia AI-cleanup slices)
+  clear it 0 times as well. Claude output from the maintainer's sessions clears it in 6 of 128
+  plans and in none of 445 chat replies of 400 or more words, so recall is claimed for Claude
+  prose only, and it is low. The bold-lead
+  rule could be measured on the design documents only, because the other corpora are plain
+  text: of the 141 with 10 or more paragraphs, the highest ratio is 0.05. It fires on 2 of 10
+  long Claude chat replies and on none of 17 plans. Rules metrics on the benchmark, long-form,
+  and both Wikipedia slices are unchanged to four decimals, `docs/thresholds.md` is unchanged,
+  and `slopscore-lint fairness` output, with and without `--broad`, is identical to 0.17.1.
+- **Coverage.** JSON reports carry `input.skipped_words` (prose in Markdown tables and
+  blockquotes, which are not scored; code does not count) and `input.coverage`, the scored share.
+  Console, Markdown, and HTML reports print the findings count and the coverage beside the score.
+  They add a note when coverage is under 70%, and when a document of 300 or more words scores
+  "low" with fewer than 0.5 findings per 1,000 words. Neither note changes the score.
+- **`PARALLEL_X_NOT_Y` fixes.** Neither side may cross a blank line (it matched from a numbered
+  heading into the paragraph below it), and a question no longer ends a slogan ("Why one index,
+  not one per branch?" is an FAQ entry). The rule's corpus hits are the same before and after: 3
+  Gutenberg and 5 MAGE human rows, and no AI row.
+- **Human-writing signals.** "about", "around", "roughly", and "nearly" before a number no longer
+  count as a hedge, because the number already counts: "about 8,600" scored twice. The rules
+  metrics did not move. The opt-in `--scorer ml` path reads this dimension, and its AUROC moves
+  by under 0.001 on every set; its TPR at 5% FPR on the Wikipedia AI-cleanup slice drops from
+  0.467 to 0.456, one document.
+- **`fetch.py design_docs`** (eval-only): 160 Markdown design documents, 40 each from Rust RFCs,
+  Go designs, Swift Evolution proposals, and Kubernetes KEPs, each repository pinned to its last
+  commit before November 2022. The raw Markdown is kept because the bold-lead rule reads block
+  structure. `thresholds.py` treats the file as count-only, so `docs/thresholds.md` stays
+  comparable.
+- **Declined, with reasons.** A second bold-lead rule for epigram shapes ("N is a M", 2 to 5
+  words with a verb): the shape tests need a part-of-speech tagger, and the sentence-lead test
+  already counts the slogans. Scoring prose in table cells: the reader measured no score change
+  from it, and it would move offsets in every Markdown file with a table, so coverage reports the
+  gap instead. Counting one numeral per sentence and halving numerals under `--profile
+  technical`: the counterweight is already capped at half the positive evidence, and the reader
+  found that the change moved no score. A zero-weight readability section (placeholders, date
+  styles, undefined acronyms, cross-reference density, hyphenation drift): 0.15.0 declined
+  readability measures and TODO flags for the same reasons, and cross-references are normal in
+  standards documents. Mixed date formats and undefined acronyms are now hand checks in
+  `docs/unscored-patterns.md`.
+- **Dogfood.** Four of this repository's documents cleared the ", not X" gate: `MODEL_CARD.md`
+  (11 hits), `CHANGELOG.md`, `CLAUDE.md`, and `DATA_SOURCES.md`. The rhetorical contrasts are
+  rewritten ("This is the gate working as intended, not a failure" became "The promotion gate
+  exists for this case"); factual ones such as "(large corpora, not committed)" stay, and each
+  file is now under the gate.
+- **Known limits.** The bold-lead rule has no measured recall beyond two chat replies. Business
+  memos and strategy documents may open paragraphs in bold more often than design documents do,
+  and no licence-clear set of them was found to check. The Markdown ingester drops inline code,
+  so "expansion, `\input` not followed" reaches the comma rule as "expansion, not followed".
+
 ## 0.17.1
 
 The "X, never Y" participle coda. Schema unchanged (0.17.0); one rule addition, no weight or gate

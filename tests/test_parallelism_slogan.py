@@ -41,3 +41,13 @@ def test_emdash_variant_does_not_double_fire_on_it_subject() -> None:
     ids = _rule_ids("It is not decoration—it is structure.")
     assert "PARALLEL_ITS_NOT_ITS" in ids
     assert "PARALLEL_NOT_EMDASH_ITS" not in ids
+
+
+def test_slogan_does_not_cross_a_blank_line_or_end_on_a_question() -> None:
+    # v0.18: the class [^.?!,;:] crossed the blank line after a numbered heading, and a question
+    # ended the "slogan" ("6. FAQ\n\nWhy one index, not one per branch?").
+    assert not _fires("6. FAQ\n\nWhy one index, not one per branch?")
+    assert not _fires("Why one index, not one per branch?")
+    assert not _fires("6. Rows\n\nBranches are rows, not projects")
+    # A single wrap inside a slogan still matches.
+    assert _fires("Branches are rows,\nnot projects.")

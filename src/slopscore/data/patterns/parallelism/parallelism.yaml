@@ -42,7 +42,10 @@ rules:
     severity: low
     # (?-i:[A-Z]) keeps the sentence-initial capital case-sensitive: rules compile under
     # IGNORECASE, so a bare [A-Z] matched any letter and this fired mid-sentence.
-    pattern: "(?:^|(?<=[.!?:]\\s)|(?<=\\*\\*))(?-i:[A-Z])[^.?!,;:]{1,30},\\s+not\\s+[^.?!,;:]{1,30}[.!?]"
+    # v0.18: neither side may cross a blank line (it matched "FAQ\n\nWhy one index, not one per
+    # branch?" across a heading), and a question does not end a slogan ("Why one index, not one
+    # per branch?" is an FAQ entry).
+    pattern: "(?:^|(?<=[.!?:]\\s)|(?<=\\*\\*))(?-i:[A-Z])(?:(?!\\n\\s*\\n)[^.?!,;:]){1,30},\\s+not\\s+(?:(?!\\n\\s*\\n)[^.?!,;:]){1,30}[.!]"
     explanation: "'X, not Y' elliptical antithesis slogan (punchy contrast takeaway)."
     source: "WP:AIPARALLEL"
 
@@ -150,3 +153,31 @@ rules:
     pattern: "(?<=(?:,|[—–]|\\s-{1,2}(?=\\s))[ \\t]*\\n?[ \\t]*)(?<!\\b(?:never|always)\\b[^.?!;:]{0,120}(?:,|[—–]|\\s-{1,2}(?=\\s))[ \\t]*\\n?[ \\t]*)(?<!(?:\\A|\\n[ \\t]*\\n|[.!?;:][\\\"')\\]’”]*\\s+)[\\\"'(\\[“‘]*(?:he|she|they|i)\\s+(?=\\S)(?!(?:(?:am|is|are|was|were|be|been|can|could|will|would|shall|should|must|may|might)\\b|(?:have|has|had)\\s+been\\b))(?:[^.?!;:]|(?<=\\b(?:inc|ltd|co|corp|dr|mr|mrs|ms|prof|st|jr|sr|vs|etc|no|fig|gen|col|lt|sgt|capt|rev|mt|ave|dept))\\.){0,200})(?<!(?:\\A|\\n[ \\t]*\\n|[.!?;:][\\\"')\\]’”]*\\s+)[\\\"'(\\[“‘]*[^\\s,.!?;:]+(?:(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)[^\\s,.!?;:]+){0,3},[^,.!?;:]{1,60}(?:,|[—–]|\\s-{1,2}(?=\\s))[ \\t]*\\n?[ \\t]*)never(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)(?:(?!(?:need|feed|seed|speed|bleed|breed|heed|weed|proceed|succeed|exceed|indeed|deed|reed|steed|shed|embed|imbed|shred|bled|fled|sped|bred|worked|arrived|recovered|collapsed|appeared|complained|returned|wavered|failed|happened|materiali[sz]ed|existed|died|stopped|ceased|faltered|hesitated|mattered|lived|wondered|cried|laughed|smiled|frowned|flinched|blinked|panicked|rested|retired|graduated|responded|replied|objected|protested|looked|showed|travell?ed|moved|stayed|waited|listened|learned|agreed|disagreed|apologi[sz]ed|played|competed|voted|cared|minded|bothered|talked|asked|answered|noticed|reali[sz]ed|healed|aged|succeeded|emerged|occurred|relented|budged|yielded|surrendered|strayed|remarried|married|divorced|bored|tired|satisfied|interested|ashamed|worried|scared|frightened|amused|pleased|surprised|impressed|convinced|discouraged|disappointed|embarrassed|troubled|hurried|rushed|fazed|daunted)\\b)[a-z]{2,}ed|shown|seen|known|grown|drawn|thrown|taken|given|written|broken|chosen|spoken|hidden|forgotten|eaten|driven|frozen|stolen|proven|read|built|sent|kept|held|paid|spent|made|done|told)\\b(?!(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)(?:it|them|him|her|me|us|you|this|that|these|those|the|a|an|my|your|his|its|our|their|any|anything|anyone|anybody|one|why|how|what|whether|if)\\b)(?=(?:(?:[ \\t]+\\n?[ \\t]*|\\n[ \\t]*)[\\w'][\\w'-]*){0,3}(?:[ \\t]*\\n?[ \\t]*(?:[.;:,)!?—–]|--|[-*+•](?=\\s))|[ \\t]*(?:\\Z|\\n[ \\t]*\\n)))"
     explanation: "'X, never Y' hangs a negated participle on a phrase as a verdict; say what is done ('are analyzed separately') or negate the verb ('are not pooled')."
     source: "AI-tell (Claude, 2025-2026)"
+
+  # v0.18: ", not X" contrasts at a density no human document in our corpora reaches. One "X, not
+  # Y" is ordinary English, and the single-match rules above only take the slogan and coda
+  # shapes; a document that defines claim after claim by what it is not ("Repairs follow the
+  # schedule, not the complaints", "uptime is counted per dock, not per bike") passed with one
+  # finding. Gated at 5 hits and 1.5 per 1,000 words. Measured December 2026: 0 of 2,400 human
+  # rows clear the gate (1,000 pre-2018 arXiv papers, FineWeb-edu, Gutenberg essays, Wikipedia
+  # 2023, MAGE and long-form human rows, 160 Markdown design documents pinned before November
+  # 2022; pooled rates 0.03 to 0.64 per 1,000 words). GPT-era AI rows clear it 0 times. Claude
+  # output from the maintainer's sessions clears it in 6 of 128 plans and in none of 445 chat
+  # replies of 400+ words, and four of this repository's own documents, drafted with Claude,
+  # cleared it before 0.18.0 rewrote them. Recall is claimed for Claude prose only, and it is low. Exclusions are idioms
+  # and hedges ("not only", "not least", "not that it matters", "not more than 10 mm") and
+  # participial clauses ("He left, not knowing why"). "rather than" and "instead of" stay out:
+  # human design documents use them more than the case that prompted this rule (CHANGELOG 0.16.0).
+  # Hits inside a PARALLEL_X_NOT_Y or PARALLEL_X_NOT_Y_CODA span are not charged twice, but they
+  # count toward the gate. Quoted hits are examples under discussion and are skipped. Known limit:
+  # the Markdown ingester drops inline code, so "expansion, `\input` not followed" reaches the rule
+  # as "expansion, not followed" and counts.
+  - rule_id: PARALLEL_COMMA_NOT_DENSITY
+    severity: low
+    pattern: "(?<=,[ \\t]*\\n?[ \\t]*)\\bnot[ \\t]+\\n?[ \\t]*(?!(?:only|just|to mention|necessarily|least|always|much|many|yet|all|even|that|unlike|surprisingly|to say|to be confused|including|counting|otherwise|applicable|(?:more|less|fewer|later|earlier) than|knowing|wanting|realizing|realising)\\b)[\\w'-]+"
+    explanation: "Dense ', not X' contrasts: claim after claim is defined by what it is not. Say what the thing is, and keep a contrast only where a reader would expect the other reading."
+    source: "AI-tell (Claude, 2025-2026)"
+    min_count: 5
+    min_per_1000: 1.5
+    defer_to: [PARALLEL_X_NOT_Y, PARALLEL_X_NOT_Y_CODA]
+    skip_quoted: true

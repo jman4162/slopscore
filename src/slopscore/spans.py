@@ -34,3 +34,8 @@ class BlockMeta:
     title_case: bool = False  # heading of 4+ words with every content word capitalized
     bold_chars: int = 0  # characters inside strong emphasis
     break_before: bool = False  # a thematic break (---) directly preceded this block
+    # v0.18: when the block opens on strong emphasis, the offsets of that bold text (both 0
+    # otherwise). Unlike ``bold_lead`` this does not require a colon, so a paragraph that opens
+    # on a bold sentence ("**The backlog grows itself.** Stale records rose...") is visible.
+    lead_start: int = 0
+    lead_end: int = 0

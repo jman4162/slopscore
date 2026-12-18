@@ -244,3 +244,32 @@ is taught in academic and ESL writing courses.
 
 **How to check.** Keep the roadmap at the start of the chapter and drop the forward references at
 the end of sections, unless the next section depends on a result the reader must carry over.
+
+## Mixed date formats
+
+**Example.** One rollout plan dates the first depot "6/2/2026", the second "2 June 2026", and the
+third "sprint 14".
+
+**Why it is not scored.** Mixed formats make a draft hard to check whoever wrote it, and a
+document that quotes several sources may keep each source's format on purpose. They are a
+consistency problem and carry no information about AI patterns.
+
+**How to check.** Search for slashes between digits, month names, "week", and "sprint". Pick one
+format, such as "2 June 2026" or 2026-06-02, and convert the rest. Replace sprint and week numbers
+with dates unless the readers plan in them.
+
+## Undefined acronyms
+
+**Example.** "The DMS feeds the RTL queue" appears in the summary, and neither acronym is spelled
+out anywhere in the document.
+
+**Why it is not scored.** Whether an acronym needs spelling out depends on the readers: an
+engineering team reads "HTTP" without help and may not know "RTL". A fixed list would be wrong
+for most teams, and systems documents are dense with acronyms by nature. In the case study that
+prompted slopscore 0.18, the densest human design document used acronyms more often than the
+case document did.
+
+**How to check.** List every all-capital word of two or more letters. For each one, find its
+first use and check that the expansion is there or in a glossary. Spell out the ones a new team
+member would not know.
+

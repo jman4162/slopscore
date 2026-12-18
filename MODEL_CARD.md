@@ -11,7 +11,8 @@ signals) are low-weighted and reported per dimension. It does **not** determine 
 ## What it is not
 
 It is not an AI-authorship detector and must not be used to accuse a writer. Authorship detectors
-are unreliable and biased; slopscore deliberately reports patterns, not provenance.
+are unreliable and biased. slopscore reports writing patterns and does not judge who or what wrote
+the text.
 
 ## Intended use
 
@@ -81,6 +82,25 @@ Vocabulary drifts by model era (GPT-4 → GPT-4o → GPT-5); the lexicon tags te
 - **Coverage.** Wikipedia/markup-specific and authorship-signal tells are intentionally excluded;
   slopscore is a general-prose tool.
 
+## v0.18: density-gated rules and coverage
+
+A reader's 12,000-word strategy document scored under 10 on 0.17.0 although its readers found it
+full of machine-writing patterns. v0.18 adds the two rules from their notes that held up against
+human text. `PARALLEL_COMMA_NOT_DENSITY` fires on mid-sentence ", not X" contrasts only when a
+document holds 5 or more and 1.5 or more per 1,000 words. `STRUCTURE_BOLD_SENTENCE_LEADS` fires
+when 35% or more of a document's paragraphs open on a bold sentence.
+
+**False-positive cost.** 0 of 2,400 human rows clear the ", not X" gate, including 160 Markdown
+design documents pinned before November 2022 (`fetch.py design_docs`). The bold-lead rule can be
+measured on those design documents only: of 141 with 10 or more paragraphs, the highest share is
+0.05. Rules metrics, `docs/thresholds.md`, and the fairness slices are unchanged.
+
+**Recall is low and Claude-only.** GPT-era AI corpora clear neither rule. Claude output from the
+maintainer's sessions clears the ", not X" gate in 6 of 128 plans and in none of 445 chat replies
+of 400 or more words; the bold-lead rule fires on 2 of 10 long chat replies. Both rules sit in
+weak dimensions, so they add findings and move the score little. Reports now also print the
+coverage, the share of prose words scored, because Markdown tables are not read.
+
 ## v0.17: technical exposition and LaTeX input
 
 v0.17 reads LaTeX (`ingest/latex.py`) and adds `exposition_tropes`, a dimension for the habits of
@@ -124,8 +144,8 @@ documents; none in the 1,000 arXiv papers. Fairness output is unchanged.
 
 **Recall is measured on Claude only.** About 700,000 words of Claude Code output from the
 maintainer's sessions carry 15 to 27 core hits per 100,000 words. GPT-era AI corpora do not
-match any core rule. The dimension is a style check for current Claude prose, not a general slop
-signal. At one hit per 3,800 to 6,700 words of Claude output, it lists findings and moves the
+match any core rule. The dimension is a style check for current Claude prose; it does not measure
+slop in general. At one hit per 3,800 to 6,700 words of Claude output, it lists findings and moves the
 score little. Weight 1.6, neither weak nor corroborating, rules-only.
 
 ## v0.3: learned scorer and evaluation
@@ -147,12 +167,12 @@ committed seed set it does neither cleanly:
 
 The learned model improves calibration but **over-flags plain/simple English** (a fairness
 regression on exactly the population detectors are known to harm) and does not beat the rules on
-held-out TPR@1%FPR. So `--scorer ml` is available and opt-in; `rules` stays default. This is the
-gate working as intended, not a failure.
+held-out TPR@1%FPR. So `--scorer ml` is available and opt-in; `rules` stays default. The promotion
+gate exists for this case.
 
 Caveats: these numbers are from the small hand-authored seed set (~54 rows; in-sample for ml
-unless noted out-of-fold). They are illustrative, not a serious benchmark, run `slopscore-lint eval`
-on the fetched public corpora (`scripts/eval/fetch.py`, see `DATA_SOURCES.md`) for real figures.
+unless noted out-of-fold). They illustrate the method and are too few to serve as a benchmark; run
+`slopscore-lint eval` on the fetched public corpora (`scripts/eval/fetch.py`, see `DATA_SOURCES.md`) for real figures.
 
 ### Real-corpus experiment (MAGE): and why it validates the design
 
@@ -165,9 +185,9 @@ Held-out test split of the committed seed + a fetched MAGE subset (CC-BY; ~1,450
 | LR (sign-constrained) | 0.10 | 0.11 | 0.52 | 0.03 |
 | LightGBM (monotone, **experiment only**) | 0.09 | 0.13 | **0.75** | 0.02 |
 
-**MAGE labels by authorship (machine vs human), not by slop.** That the slop scorers sit near
-chance at low FPR on MAGE is the design working, not failing: slopscore detects slop *patterns*,
-not provenance, so it should *not* cleanly separate well-written machine text from human text.
+**MAGE labels authorship (machine or human), which is a different question from slop.** The slop
+scorers sit near chance at low FPR on MAGE, as designed: slopscore detects slop *patterns*, so it
+should *not* cleanly separate well-written machine text from human text.
 The learned variants improve calibration sharply (ECE 0.29 → 0.02-0.03), and LightGBM extracts
 more authorship signal from the same 13 features nonlinearly (PR-AUC 0.75). We **do not ship
 LightGBM**: it needs trees at scan time (breaking the pure-numpy path), and optimizing it against
@@ -193,8 +213,8 @@ human-signal counterweight. Current numbers (`eval/RESULTS.md`):
 Thresholds (`docs/thresholds.md`): on 522 human-good long-form documents, clean prose sits at
 P50 2.4 and P95 about 11 under every profile; `score_threshold = 25` gives a 1% false-positive
 rate. Recall on flagged Wikipedia articles at that cutoff is 1%: their tells are sparse and
-per-100-word rates dilute them. Closing that gap is the v0.13 detection work, not a threshold
-change.
+per-100-word rates dilute them. Closing that gap takes new rules (the v0.13 detection work); a
+lower threshold would only add false positives.
 
 ## v0.5: slop-labeled benchmark
 
@@ -239,7 +259,8 @@ that slice is 0.00.
 
 ## v0.7: interpretable feature upgrades (behind [nlp])
 
-Following the v0.6 conclusion that features, not the model class, are the ceiling, v0.7 upgrades two
+Following the v0.6 conclusion that the features set the ceiling and a different model class would
+not raise it, v0.7 upgrades two
 dimensions with interpretable signals, both validated to keep the fairness gate at 0% FPR on the
 plain and non-native English slices:
 
@@ -274,8 +295,8 @@ goes without saying" — WP:AIWEASEL classes these as weasel words), and hedge+v
 intensifiers (very/really) — are **`--broad`-only** and off by default. That is a deliberate
 fairness decision: in the fairness slices those words appear in *both* clean and slop rows (e.g.
 "very"/"most"), so a default bare-word rule would have no discriminative power and would over-flag
-non-native/simple English — the exact failure the tool exists to avoid. `--broad` reframes them as
-an opt-in self-editing highlighter, not an accusation. The broad tier also excludes the hedges
+non-native/simple English, the exact failure the tool exists to avoid. `--broad` offers them as an
+opt-in highlighter for self-editing. The broad tier also excludes the hedges
 `human_signals.py` credits as a positive human signal (perhaps/maybe/arguably/likely), since hedging
 is correct epistemics in calibrated writing; only the *hedge + vague adjective* construction is
 treated as a tell.
